@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>アクセス管理 | ひまつぶしゲーム広場</title>
+<style>
+:root{--bg:#0b1530;--card:#16264d;--line:#2b4285;--ink:#fff;--sub:#9fb0d8;--a:#4df3ff;--b:#ffe45c;--c:#ff5cf0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Yu Gothic",system-ui,sans-serif;padding:14px;max-width:980px;margin:0 auto}
+h1{font-size:20px;margin:6px 0 2px}.sub{color:var(--sub);font-size:12px}
+.top{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0 12px}
+.tabs button,.btn{background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:7px 14px;font-weight:800;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--a);color:#0b1530;border-color:var(--a)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.k{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 12px}
+.k small{color:var(--sub);font-size:11px;display:block}.k b{font-size:26px;font-variant-numeric:tabular-nums}
+.k i{font-style:normal;color:var(--sub);font-size:11px;margin-left:4px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;overflow-x:auto}
+.card h2{font-size:14px;margin:0 0 8px;color:var(--b)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:6px 6px;text-align:right;border-bottom:1px solid #22356b;white-space:nowrap}th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-size:11px;font-weight:700}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.bar span.n{min-width:120px;overflow:hidden;text-overflow:ellipsis}.bar .t{flex:1;background:#0b1530;border-radius:5px;height:10px}.bar .t i{display:block;height:100%;border-radius:5px;background:var(--a)}.bar em{font-style:normal;min-width:36px;text-align:right;font-variant-numeric:tabular-nums}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+svg{width:100%;height:auto;display:block}
+#login{max-width:340px;margin:18vh auto;text-align:center}
+#login input{width:100%;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:#fff;font-size:16px;margin:10px 0}
+#err{color:#ff7a9a;font-size:13px;min-height:1.3em}
+.legend{font-size:11px;color:var(--sub);margin-top:4px}.legend b{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:middle}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="login" class="hide">
+  <h1>アクセス管理</h1><div class="sub">管理用パスワード（ADMIN_KEY）を入力</div>
+  <input id="key" type="password" autocomplete="current-password" placeholder="パスワード">
+  <button class="btn" id="go">ログイン</button><div id="err"></div>
+</div>
+<div id="app" class="hide">
+  <h1>アクセス管理 <span class="sub">ひまつぶしゲーム広場</span></h1>
+  <div class="top">
+    <div class="tabs" id="tabs"><button data-d="7">7日</button><button data-d="30" class="on">30日</button><button data-d="90">90日</button></div>
+    <div><span class="sub" id="upd"></span> <button class="btn" id="re">更新</button> <button class="btn" id="out">ログアウト</button></div>
+  </div>
+  <div class="grid" id="kpi"></div>
+  <div class="card"><h2>日別の推移</h2><div id="chart"></div>
+    <div class="legend"><b style="background:#4df3ff"></b>ページ表示<b style="background:#ffe45c"></b>訪問者<b style="background:#ff5cf0"></b>プレイ開始</div></div>
+  <div class="card"><h2>ゲーム別</h2><table id="games"><thead><tr><th>ページ</th><th>表示</th><th>訪問者</th><th>プレイ</th><th>平均点</th><th>最高点</th><th>シェア</th></tr></thead><tbody></tbody></table></div>
+  <div class="cols">
+    <div class="card"><h2>流入元</h2><div id="refs"></div></div>
+    <div class="card"><h2>国・地域</h2><div id="countries"></div></div>
+    <div class="card"><h2>端末</h2><div id="devices"></div></div>
+  </div>
+  <p class="sub">※ 訪問者は「その日ごとの匿名ユニーク数」です（日をまたぐと別カウント）。IPアドレスやCookieは保存しません。ボットは除外しています。</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const NAMES={hub:'ホーム（ハブ）',sushi:'お寿司キャラ合体パズル',onestroke:'一筆書きパズル',blackhole:'ブラックホール・スイーパー',mirrorcut:'ミラー・カット',gravityseesaw:'グラビティ・シーソー'};
+let days=30,key='';try{key=localStorage.getItem('adm_key')||''}catch(e){}
+const fmt=n=>(n==null?'-':Math.round(n).toLocaleString('ja-JP'));
+let rg=null;try{rg=new Intl.DisplayNames(['ja'],{type:'region'})}catch(e){}
+const cname=c=>{if(!c||c==='??')return '不明';try{return rg?rg.of(c)+' ('+c+')':c}catch(e){return c}};
+async function load(){
+  let r;try{r=await fetch('/api/stats?days='+days,{headers:{authorization:'Bearer '+key}})}catch(e){showLogin('通信に失敗しました');return}
+  if(r.status===401){showLogin(key?'パスワードが違います':'');return}
+  const d=await r.json();if(!r.ok){showLogin(d.error||'エラー');return}
+  $('login').classList.add('hide');$('app').classList.remove('hide');render(d);
+}
+function showLogin(m){$('app').classList.add('hide');$('login').classList.remove('hide');$('err').textContent=m||''}
+function render(d){
+  const map={};d.daily.forEach(x=>map[x.day]=x);
+  const list=[];for(let i=d.days-1;i>=0;i--){const t=new Date(new Date(d.today+'T00:00:00Z').getTime()-i*86400e3).toISOString().slice(0,10);list.push(map[t]||{day:t,views:0,visitors:0,plays:0,shares:0})}
+  const sum=k=>list.reduce((s,x)=>s+(x[k]||0),0),td=list[list.length-1],yd=list[list.length-2]||{views:0,visitors:0};
+  const kp=[['今日の表示',td.views,'昨日 '+fmt(yd.views)],['今日の訪問者',td.visitors,'昨日 '+fmt(yd.visitors)],[d.days+'日の表示',sum('views'),''],[d.days+'日の訪問者',sum('visitors'),'日別合計'],[d.days+'日のプレイ',sum('plays'),''],[d.days+'日のシェア',sum('shares'),'']];
+  $('kpi').replaceChildren(...kp.map(([l,v,s])=>{const e=document.createElement('div');e.className='k';const a=document.createElement('small');a.textContent=l;const b=document.createElement('b');b.textContent=fmt(v);const i=document.createElement('i');i.textContent=s;e.append(a,b,i);return e}));
+  chart(list);
+  const tb=$('games').tBodies[0];tb.replaceChildren();
+  d.games.forEach(g=>{const tr=tb.insertRow();[NAMES[g.game]||g.game,fmt(g.views),fmt(g.visitors),fmt(g.plays),g.rounds?fmt(g.avg_score):'-',g.rounds?fmt(g.max_score):'-',fmt(g.shares)].forEach(v=>{tr.insertCell().textContent=v})});
+  if(!d.games.length){const tr=tb.insertRow();const c=tr.insertCell();c.colSpan=7;c.textContent='まだデータがありません';c.style.textAlign='center'}
+  bars('refs',d.refs,x=>x.name);bars('countries',d.countries,x=>cname(x.name));bars('devices',d.devices,x=>x.name==='mobile'?'スマホ':x.name==='desktop'?'PC':x.name);
+  $('upd').textContent=new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'})+' 更新';
+}
+function bars(id,rows,label){
+  const el=$(id);el.replaceChildren();if(!rows.length){el.textContent='データなし';el.className='sub';return}el.className='';
+  const m=Math.max(...rows.map(r=>r.n));
+  rows.forEach(r=>{const w=document.createElement('div');w.className='bar';const n=document.createElement('span');n.className='n';n.textContent=label(r);const t=document.createElement('div');t.className='t';const i=document.createElement('i');i.style.width=(r.n/m*100)+'%';t.append(i);const e=document.createElement('em');e.textContent=fmt(r.n);w.append(n,t,e);el.append(w)});
+}
+function chart(list){
+  const W=900,H=240,pl=40,pb=24,pt=10,n=list.length,iw=W-pl-10,ih=H-pb-pt;
+  const mx=Math.max(5,...list.map(x=>Math.max(x.views,x.visitors,x.plays))),nice=Math.pow(10,Math.floor(Math.log10(mx))),top=Math.ceil(mx/nice)*nice;
+  const X=i=>pl+(n===1?iw/2:i*iw/(n-1)),Y=v=>pt+ih-v/top*ih;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="日別推移">';
+  for(let k=0;k<=4;k++){const v=top*k/4,y=Y(v);s+='<line x1="'+pl+'" x2="'+(W-10)+'" y1="'+y+'" y2="'+y+'" stroke="#22356b"/><text x="'+(pl-6)+'" y="'+(y+4)+'" fill="#9fb0d8" font-size="11" text-anchor="end">'+Math.round(v)+'</text>'}
+  const step=Math.ceil(n/8);list.forEach((x,i)=>{if(i%step===0||i===n-1)s+='<text x="'+X(i)+'" y="'+(H-6)+'" fill="#9fb0d8" font-size="11" text-anchor="middle">'+x.day.slice(5)+'</text>'});
+  const line=(k,c)=>'<polyline fill="none" stroke="'+c+'" stroke-width="3" stroke-linejoin="round" points="'+list.map((x,i)=>X(i)+','+Y(x[k]||0)).join(' ')+'"/>'+list.map((x,i)=>n<=31?'<circle cx="'+X(i)+'" cy="'+Y(x[k]||0)+'" r="3" fill="'+c+'"/>':'').join('');
+  s+=line('views','#4df3ff')+line('visitors','#ffe45c')+line('plays','#ff5cf0')+'</svg>';
+  $('chart').innerHTML=s; // 数値のみで組み立てた安全なSVG
+}
+$('go').onclick=()=>{key=$('key').value.trim();try{localStorage.setItem('adm_key',key)}catch(e){}load()};
+$('key').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+$('re').onclick=load;$('out').onclick=()=>{key='';try{localStorage.removeItem('adm_key')}catch(e){}showLogin('')};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));load()};
+setInterval(()=>{if(!$('app').classList.contains('hide'))load()},60000);
+if(key)load();else showLogin('');
+</script>
+</body>
+</html>

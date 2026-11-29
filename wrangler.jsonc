@@ -1,7 +1,17 @@
 {
   "name": "games",
+  "main": "src/worker.js",
   "compatibility_date": "2026-11-24",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "games-analytics",
+      "database_id": "ここにD1のDatabase IDを入れる"
+    }
+  ]
 }

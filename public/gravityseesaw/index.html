@@ -51,6 +51,7 @@ a.sh{background:#000;color:#fff;border:2px solid #fff}a.bmc{background:#ffdd00;c
 #rank{font-size:clamp(16px,4.4vw,22px);font-weight:900;color:#ffd23f}
 #cause{font-size:14px;opacity:.8}
 </style>
+<script src="/track.js" defer></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -88,6 +89,7 @@ a.sh{background:#000;color:#fff;border:2px solid #fff}a.bmc{background:#ffdd00;c
 </div>
 
 <script>
+window.__trackManual=true;
 (()=>{
 const $=id=>document.getElementById(id);
 const cv=$('cv'),g=cv.getContext('2d');
@@ -167,7 +169,7 @@ function startGame(m){
   events={t:0,idx:0,wind:0,windDir:0,quake:0,warn:null};
   const seed=m==='daily'?hashS('gs'+dayStr()):(Math.random()*4294967296)>>>0;
   rngSeq=mulberry(seed);rngEv=mulberry(seed^0x9e3779b9);
-  state='play';$('title').classList.add('hide');$('result').classList.add('hide');
+  window.track&&window.track('play');state='play';$('title').classList.add('hide');$('result').classList.add('hide');
   ['hud','tilt','info'].forEach(i=>$(i).style.display=i==='hud'?'flex':'block');
   loadBest();$('sv').textContent=0;spawnHeld();last=performance.now();sfx.ok();
 }
@@ -195,7 +197,7 @@ function gameOver(why){
   held=null;omega+=dir*1.5;
 }
 function finish(){
-  state='over';['hud','tilt','info'].forEach(i=>$(i).style.display='none');
+  window.track&&window.track('score',score);state='over';['hud','tilt','info'].forEach(i=>$(i).style.display='none');
   const survived=Math.floor(gt);
   let nb='';if(score>best){best=score;nb='NEW RECORD!';try{localStorage.setItem(bestKey(),best)}catch(e){}}
   $('big').textContent=score;$('newb').textContent=nb;$('rc').textContent=maxCombo;$('rt').textContent=maxTilt.toFixed(1)+'°';$('rs').textContent=survived;

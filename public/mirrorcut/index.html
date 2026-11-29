@@ -54,6 +54,7 @@ a.bmc{background:#ffdd00;color:#222}
 #big{font-size:clamp(54px,16vw,96px);font-weight:900;color:#ffe45c;font-variant-numeric:tabular-nums}
 .new{color:#ff5cf0;font-weight:900}
 </style>
+<script src="/track.js" defer></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -87,6 +88,7 @@ a.bmc{background:#ffdd00;color:#222}
 </div>
 
 <script>
+window.__trackManual=true;
 (()=>{
 const $=id=>document.getElementById(id);
 const cv=$('cv'),g=cv.getContext('2d');
@@ -201,12 +203,12 @@ let state='title',tLeft=60,score=0,combo=0,maxCombo=0,best=0,stats={cuts:0,errSu
 try{best=+localStorage.getItem('mc_best')||0}catch(e){}
 function setHud(){$('sv').textContent=score;$('tv').textContent=Math.ceil(tLeft);$('time').classList.toggle('low',tLeft<=10)}
 function startGame(){
-  ac();sfx.start();state='play';tLeft=60;score=0;combo=0;maxCombo=0;stats={cuts:0,errSum:0};pieces=[];parts=[];lock=false;drag=null;cutLines=[];recent=[];
+  ac();sfx.start();window.track&&window.track('play');state='play';tLeft=60;score=0;combo=0;maxCombo=0;stats={cuts:0,errSum:0};pieces=[];parts=[];lock=false;drag=null;cutLines=[];recent=[];
   $('title').classList.add('hide');$('result').classList.add('hide');$('hud').style.display='flex';$('combo').textContent='';
   newShape();setGoal(1);setHud();last=performance.now();
 }
 function endGame(){
-  state='over';drag=null;$('goal').style.display='none';sfx.end();$('hud').style.display='none';$('combo').textContent='';
+  state='over';drag=null;$('goal').style.display='none';sfx.end();window.track&&window.track('score',score);$('hud').style.display='none';$('combo').textContent='';
   const avg=stats.cuts?(stats.errSum/stats.cuts):null;
   $('big').textContent=score;$('rc').textContent=maxCombo;$('rn').textContent=stats.cuts;$('re').textContent=avg===null?'-':avg.toFixed(2)+'%';
   let nb='';if(score>best){best=score;nb='NEW RECORD!';try{localStorage.setItem('mc_best',best)}catch(e){}}

@@ -1,0 +1,98 @@
+// ひまつぶしゲーム広場 アクセス解析 Worker
+// - POST /api/e      : 計測イベントを受け取って D1 に保存（匿名・Cookieなし）
+// - GET  /api/stats  : 集計結果（ADMIN_KEY が必要）
+// - それ以外は静的ファイル(ASSETS)にそのまま渡す
+
+const GAME_RE = /^[a-z0-9-]{1,32}$/;
+const TYPES = new Set(['view', 'play', 'score', 'share']);
+const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|headless|preview|monitor/i;
+let ready = false;
+
+const json = (o, status = 200) =>
+  new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
+const jstDay = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
+
+async function sha(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function init(db) {
+  if (ready) return;
+  await db.batch([
+    db.prepare(`CREATE TABLE IF NOT EXISTS events (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      ts INTEGER NOT NULL, day TEXT NOT NULL, type TEXT NOT NULL, game TEXT NOT NULL,
+      score INTEGER, ref TEXT, country TEXT, dev TEXT, vid TEXT)`),
+    db.prepare('CREATE INDEX IF NOT EXISTS idx_events_day ON events(day, type, game)'),
+  ]);
+  ready = true;
+}
+
+async function collect(req, env, ctx, url) {
+  const ok = new Response(null, { status: 204 });
+  if (!env.DB) return ok;
+  const ua = req.headers.get('user-agent') || '';
+  if (!ua || BOT_RE.test(ua)) return ok;
+  const origin = req.headers.get('origin');
+  if (origin) { try { if (new URL(origin).host !== url.host) return ok; } catch { return ok; } }
+  let b;
+  try { b = JSON.parse((await req.text()).slice(0, 600)); } catch { return ok; }
+  const t = String(b.t || ''), g = String(b.g || '');
+  if (!TYPES.has(t) || !GAME_RE.test(g)) return ok;
+  const s = Number.isFinite(+b.s) && b.s != null ? Math.max(0, Math.min(1e7, Math.round(+b.s))) : null;
+  let ref = '';
+  try { const h = new URL(String(b.r || '')).hostname; if (h && h !== url.hostname) ref = h.slice(0, 60); } catch {}
+  const now = Date.now(), day = jstDay(now);
+  const country = (req.cf && req.cf.country) || req.headers.get('cf-ipcountry') || '??';
+  const dev = /Mobi|Android|iPhone|iPad/i.test(ua) ? 'mobile' : 'desktop';
+  const ip = req.headers.get('cf-connecting-ip') || '';
+  const vid = (await sha(ip + '|' + ua + '|' + day + '|' + (env.ADMIN_KEY || ''))).slice(0, 16);
+  const job = (async () => {
+    await init(env.DB);
+    await env.DB.prepare('INSERT INTO events (ts,day,type,game,score,ref,country,dev,vid) VALUES (?,?,?,?,?,?,?,?,?)')
+      .bind(now, day, t, g, s, ref, country, dev, vid).run();
+    if (Math.random() < 0.01) await env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(now - 400 * 86400e3).run();
+  })().catch(() => {});
+  ctx.waitUntil(job);
+  return ok;
+}
+
+async function authed(req, env) {
+  const h = req.headers.get('authorization') || '';
+  const k = h.startsWith('Bearer ') ? h.slice(7) : '';
+  if (!env.ADMIN_KEY || !k) return false;
+  const [a, b] = await Promise.all([sha(k), sha(env.ADMIN_KEY)]);
+  return a === b;
+}
+
+async function stats(req, env, url) {
+  if (!env.ADMIN_KEY) return json({ error: 'ADMIN_KEY が未設定です' }, 503);
+  if (!(await authed(req, env))) return json({ error: 'unauthorized' }, 401);
+  if (!env.DB) return json({ error: 'D1 (DB) が未接続です' }, 503);
+  await init(env.DB);
+  const days = Math.max(1, Math.min(365, parseInt(url.searchParams.get('days') || '30', 10) || 30));
+  const from = jstDay(Date.now() - (days - 1) * 86400e3);
+  const q = (sql) => env.DB.prepare(sql).bind(from).all().then((r) => r.results || []);
+  const [daily, games, refs, countries, devices] = await Promise.all([
+    q(`SELECT day, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, SUM(type='share') shares
+       FROM events WHERE day>=? GROUP BY day ORDER BY day`),
+    q(`SELECT game, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, SUM(type='share') shares,
+       SUM(type='score') rounds, AVG(CASE WHEN type='score' THEN score END) avg_score, MAX(CASE WHEN type='score' THEN score END) max_score
+       FROM events WHERE day>=? GROUP BY game ORDER BY views DESC`),
+    q(`SELECT COALESCE(NULLIF(ref,''),'(直接・不明)') name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY name ORDER BY n DESC LIMIT 10`),
+    q(`SELECT country name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY country ORDER BY n DESC LIMIT 10`),
+    q(`SELECT dev name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY dev ORDER BY n DESC`),
+  ]);
+  return json({ days, from, today: jstDay(Date.now()), daily, games, refs, countries, devices });
+}
+
+export default {
+  async fetch(req, env, ctx) {
+    const url = new URL(req.url);
+    if (url.pathname === '/api/e' && req.method === 'POST') return collect(req, env, ctx, url);
+    if (url.pathname === '/api/stats' && req.method === 'GET') return stats(req, env, url);
+    if (url.pathname === '/api/ping') return json({ ok: true, db: !!env.DB, key: !!env.ADMIN_KEY });
+    return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
+  },
+};
