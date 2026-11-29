@@ -62,7 +62,7 @@ body{background:#dcae70;background:repeating-linear-gradient(90deg,var(--w1) 0 4
 .spark{position:absolute;font-size:18px;line-height:1;pointer-events:none;z-index:6}
 .ctext{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);white-space:nowrap;font-weight:900;color:#fff;-webkit-text-stroke:2px var(--tc,#e8412f);paint-order:stroke fill;text-shadow:0 4px 0 var(--tc,#e8412f),0 0 18px #fff;pointer-events:none;z-index:8}
 .flash{position:absolute;inset:0;background:radial-gradient(circle,#fffbd0 0,#ffd23a 40%,rgba(255,190,0,0) 72%);pointer-events:none;z-index:7;opacity:0}
-#ov{position:absolute;inset:0;border-radius:20px;background:rgba(50,25,10,.85);display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;text-align:center;z-index:20}
+#ov{position:fixed;inset:0;border-radius:0;background:rgba(50,25,10,.9);display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:8px;overflow:auto;padding:12px 10px;box-sizing:border-box;color:#fff;text-align:center;z-index:20}
 #ov h2{margin:0 0 2px;font-size:28px}#ov p{margin:0;font-size:17px}#ov em{font-style:normal;font-weight:900;color:#ffd23a}
 .btns{display:flex;gap:10px}
 button,a.sh{font:inherit;font-weight:800;color:#fff;background:var(--accent);border:0;border-radius:999px;padding:11px 20px;box-shadow:0 4px 0 #a82a1c;cursor:pointer;text-decoration:none;display:inline-block}
@@ -76,6 +76,7 @@ a.bmc{background:#ffdd00;color:#3d2314;box-shadow:0 4px 0 #c9a900;margin-top:0;p
 .guide div+div::before{content:"›";position:absolute;left:-5px;top:8px;font-weight:900;opacity:.7;z-index:2}
 </style>
 <script src="/track.js" defer></script>
+<script src="/kit.js"></script>
 </head>
 <body>
 <div class="bar">
@@ -86,7 +87,7 @@ a.bmc{background:#ffdd00;color:#3d2314;box-shadow:0 4px 0 #c9a900;margin-top:0;p
 <div class="lane"><div id="lane"></div></div>
 <div class="wrap">
   <div id="board"></div>
-  <div id="ov"><h2>お会計！</h2><p>スコア <em id="rs"></em></p><p>最大連鎖 <em id="rc"></em></p><p>大トロ <em id="rt"></em> 貫</p><a class="sh" id="sh" target="_blank" rel="noopener noreferrer">𝕏 で結果をシェア</a><a class="sh bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">コーヒーを贈って応援する</a><button id="re2">もう一度にぎる</button></div>
+  <div id="ov"><h2>お会計！</h2><p>スコア <em id="rs"></em></p><p>最大連鎖 <em id="rc"></em></p><p>大トロ <em id="rt"></em> 貫</p><a class="sh" id="sh" target="_blank" rel="noopener noreferrer">𝕏 で結果をシェア</a><a class="sh bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">コーヒーを贈って応援する</a><button id="re2">もう一度にぎる</button><div class="kit"></div></div>
 </div>
 <div class="btns"><button id="re">リスタート</button><button class="m" id="mu">♪ サウンドON</button></div>
 <div class="guide" id="guide"></div>
@@ -273,8 +274,9 @@ async function tap(r,c){
 function end(){
   over=true;busy=false;sOver();
   $('rs').textContent=score+(score>0&&score>=best?'（ハイスコア！）':'');$('rc').textContent=maxChain;$('rt').textContent=toro;
-  const txt=`お寿司合体パズルで${score}点（最大${maxChain}連鎖）を達成！ #寿司パズル`;
-  $('sh').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt);
+  const txt=`お寿司合体パズルで${score}点（最大${maxChain}連鎖）を達成！ #寿司パズル`.replace(/！ /,'！\n');
+  const st=(window.Kit?Kit.result({game:'sushi',n:1,el:$('ov'),ratio:score/3000,score:score,fmt:v=>v+'点',text:txt}):txt);
+  $('sh').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(st)+'&url='+encodeURIComponent(location.href.split('#')[0]);
   $('ov').style.display='flex';
 }
 board.addEventListener('pointerdown',e=>{

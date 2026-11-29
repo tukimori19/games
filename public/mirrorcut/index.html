@@ -37,7 +37,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 @keyframes popg{0%{opacity:0;transform:scale(.4)}15%{opacity:1;transform:scale(1.2)}30%{transform:scale(1)}75%{opacity:1}100%{opacity:0}}
 .shake{animation:shake .25s}
 @keyframes shake{20%{transform:translate(-6px,3px)}40%{transform:translate(6px,-3px)}60%{transform:translate(-4px,-2px)}80%{transform:translate(3px,2px)}}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:rgba(7,13,32,.88);text-align:center;padding:20px;z-index:4}
+.ov{overflow:auto;position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:14px;background:rgba(7,13,32,.88);text-align:center;padding:20px;z-index:4}
 .ov.hide{display:none}
 h1{margin:0;font-size:clamp(40px,12vw,84px);line-height:1;letter-spacing:.02em;background:linear-gradient(90deg,#4df3ff,#ff5cf0);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
 .sub{font-size:clamp(14px,3.6vw,20px);opacity:.8}
@@ -55,6 +55,7 @@ a.bmc{background:#ffdd00;color:#222}
 .new{color:#ff5cf0;font-weight:900}
 </style>
 <script src="/track.js" defer></script>
+<script src="/kit.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -84,7 +85,7 @@ a.bmc{background:#ffdd00;color:#222}
   <button class="btn" id="retry">もう一度遊ぶ</button>
   <a class="sh" id="share" target="_blank" rel="noopener noreferrer">Xでシェア</a>
   <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
-  <div class="links"><a href="../">ほかのゲームを見る</a></div>
+  <div class="kit"></div>
 </div>
 
 <script>
@@ -214,7 +215,8 @@ function endGame(){
   let nb='';if(score>best){best=score;nb='NEW RECORD!';try{localStorage.setItem('mc_best',best)}catch(e){}}
   $('newb').textContent=nb;$('best').textContent='ベスト: '+best;
   const txt='ミラー・カットで'+score+'点！（最大'+maxCombo+'コンボ）#ミラーカット';
-  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(location.href.split('#')[0]);
+  const st=(window.Kit?Kit.result({game:'mirrorcut',el:$('result'),ratio:score/12000,score:score,fmt:v=>v+'点',text:txt}):txt);
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(st)+'&url='+encodeURIComponent(location.href.split('#')[0]);
   setTimeout(()=>$('result').classList.remove('hide'),500);
 }
 $('start').onclick=startGame;$('retry').onclick=startGame;

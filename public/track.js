@@ -1,7 +1,11 @@
 // 匿名アクセス計測（Cookieなし・個人情報なし）。/api/e に送るだけの小さなスクリプト。
 (function () {
   try {
-    if (location.protocol === 'file:') { window.track = function () {}; return; }
+    // ?notrack=1 でこの端末を計測から除外、?notrack=0 で解除（管理画面のボタンでも切替可）
+    var m = /[?&]notrack=([01])/.exec(location.search);
+    if (m) { try { if (m[1] === '1') localStorage.setItem('trk_off', '1'); else localStorage.removeItem('trk_off') } catch (e) {} }
+    var off = false; try { off = localStorage.getItem('trk_off') === '1' } catch (e) {}
+    if (location.protocol === 'file:' || off) { window.track = function () {}; return; }
     var seg = location.pathname.split('/').filter(Boolean)[0] || 'hub';
     function send(t, s) {
       try {

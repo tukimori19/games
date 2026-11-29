@@ -45,6 +45,8 @@ svg{width:100%;height:auto;display:block}
     <div class="tabs" id="tabs"><button data-d="7">7日</button><button data-d="30" class="on">30日</button><button data-d="90">90日</button></div>
     <div><span class="sub" id="upd"></span> <button class="btn" id="re">更新</button> <button class="btn" id="out">ログアウト</button></div>
   </div>
+  <div class="k" style="margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap"><span id="selfTxt" style="font-size:13px"></span><button class="btn" id="self"></button>
+  </div>
   <div class="grid" id="kpi"></div>
   <div class="card"><h2>日別の推移</h2><div id="chart"></div>
     <div class="legend"><b style="background:#4df3ff"></b>ページ表示<b style="background:#ffe45c"></b>訪問者<b style="background:#ff5cf0"></b>プレイ開始</div></div>
@@ -101,6 +103,8 @@ function chart(list){
 }
 $('go').onclick=()=>{key=$('key').value.trim();try{localStorage.setItem('adm_key',key)}catch(e){}load()};
 $('key').addEventListener('keydown',e=>{if(e.key==='Enter')$('go').click()});
+function selfUI(){let off=false;try{off=localStorage.getItem('trk_off')==='1'}catch(e){}$('selfTxt').textContent=off?'✅ この端末のアクセスは計測していません':'⚠️ この端末のアクセスも計測に含まれています';$('self').textContent=off?'計測に戻す':'この端末を除外';}
+$('self').onclick=()=>{try{if(localStorage.getItem('trk_off')==='1')localStorage.removeItem('trk_off');else localStorage.setItem('trk_off','1')}catch(e){}selfUI()};selfUI();
 $('re').onclick=load;$('out').onclick=()=>{key='';try{localStorage.removeItem('adm_key')}catch(e){}showLogin('')};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;days=+b.dataset.d;[...$('tabs').children].forEach(x=>x.classList.toggle('on',x===b));load()};
 setInterval(()=>{if(!$('app').classList.contains('hide'))load()},60000);

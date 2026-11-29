@@ -42,7 +42,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
 #hint{position:absolute;left:0;right:0;bottom:max(22px,env(safe-area-inset-bottom));text-align:center;font-weight:800;font-size:15px;pointer-events:none;text-shadow:0 0 6px #fff,0 0 6px #fff,0 0 6px #fff}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:30}
 #mute{position:fixed;left:max(10px,env(safe-area-inset-left));bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;padding:0;font-size:20px;z-index:12;background:var(--yellow);color:var(--ink);box-shadow:0 3px 0 #c88510}
-.ov{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(236,243,255,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px;touch-action:none}
+.ov{overflow:auto;position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(236,243,255,.78);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);padding:16px;touch-action:none}
 .ov.hidden{display:none}
 .card{background:#fff;border:4px solid var(--ink);border-radius:24px;box-shadow:0 8px 0 var(--ink);padding:18px 20px 16px;text-align:center;width:min(92vw,400px)}
 .card h1{margin:0;font-size:26px;line-height:1.25}
@@ -61,6 +61,7 @@ a.x{background:#111;box-shadow:0 4px 0 #000;font-size:15px;padding:10px 20px;mar
 #rBest{font-weight:800;min-height:1.4em;color:#e8412f}
 </style>
 <script src="/track.js" defer></script>
+<script src="/kit.js"></script>
 </head>
 <body>
 <div id="stage">
@@ -98,6 +99,7 @@ a.x{background:#111;box-shadow:0 4px 0 #000;font-size:15px;padding:10px 20px;mar
     <p id="rBest"></p>
     <button id="retry">もう一度遊ぶ</button><br>
     <a id="share" class="b x" target="_blank" rel="noopener noreferrer">𝕏 で結果をシェア</a>
+    <div class="kit"></div>
     <div class="links"><a href="../">ほかのゲームを見る</a>　|　<a href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">コーヒーで応援</a></div>
   </div>
 </div>
@@ -328,7 +330,8 @@ function showResult(win){
     shareText=`ブラックホール・スイーパーで吸収率${pct}%！クリアまであと${need}個… #ブラックホールスイーパー`;
   }
   $('rCombo').textContent=maxCombo;
-  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText)+'&url='+encodeURIComponent(location.href.split('#')[0]);
+  const st=(window.Kit?Kit.result(win?{game:'blackhole',el:$('result'),ratio:.8+Math.max(0,45-clearTime)/75,score:clearTime,lower:true,fmt:v=>v.toFixed(2)+'秒',text:shareText}:{game:'blackhole',el:$('result'),ratio:pct/100*.75,text:shareText}):shareText);
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(st)+'&url='+encodeURIComponent(location.href.split('#')[0]);
   $('result').classList.remove('hidden');
   countUp($('rScore'),final,900);
 }

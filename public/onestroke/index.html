@@ -33,7 +33,7 @@ body{background:var(--bg1);background:linear-gradient(160deg,var(--bg1),var(--bg
 canvas{display:block;width:100%;height:100%;background:var(--field);border:4px solid var(--line);border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.22);touch-action:none;cursor:crosshair}
 #msg{width:var(--bw);min-height:24px;text-align:center;font-weight:800;font-size:14px}
 #msg.warn{color:#e8412f}
-#ov{position:absolute;inset:0;border-radius:20px;background:rgba(40,20,60,.82);display:none;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#fff;text-align:center;z-index:5}
+#ov{position:fixed;inset:0;border-radius:0;background:rgba(40,20,60,.88);display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:9px;overflow:auto;padding:12px 10px;box-sizing:border-box;color:#fff;text-align:center;z-index:5}
 #ov h2{margin:0;font-size:30px}
 #ov p{margin:0;font-size:17px}
 #ov em{font-style:normal;font-weight:900;color:#ffd23a}
@@ -52,6 +52,7 @@ footer{width:var(--bw);text-align:center;font-size:13px;opacity:.85}
 footer a{color:var(--accent);font-weight:700}
 </style>
 <script src="/track.js" defer></script>
+<script src="/kit.js"></script>
 </head>
 <body>
 <div class="bar">
@@ -61,7 +62,7 @@ footer a{color:var(--accent);font-weight:700}
 </div>
 <div class="wrap">
   <canvas id="cv"></canvas>
-  <div id="ov"><h2>ナイス！</h2><p id="ovt"></p><p id="ovs"></p><button class="n" id="next">つぎのレベルへ</button><a class="b x" id="sh" target="_blank" rel="noopener noreferrer">𝕏 でシェア</a></div>
+  <div id="ov"><h2>ナイス！</h2><p id="ovt"></p><p id="ovs"></p><button class="n" id="next">つぎのレベルへ</button><a class="b x" id="sh" target="_blank" rel="noopener noreferrer">𝕏 でシェア</a><div class="kit"></div></div>
 </div>
 <div id="msg"></div>
 <div class="btns r1">
@@ -260,7 +261,8 @@ function win(){
   $('ovt').innerHTML='Lv.<em>'+level+'</em> クリア！';
   $('ovs').innerHTML=hintUsed?'':'ヒントなし <em>'+streak+'</em> 連続！';
   const txt=`一筆書きパズルでLv.${level}をクリア！ #一筆書きパズル`;
-  $('sh').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(location.href.split('#')[0]);
+  const st=(window.Kit?Kit.result({game:'onestroke',n:1,el:$('ov'),ratio:.2+level/25,score:level,fmt:v=>'Lv.'+v,text:txt}):txt);
+  $('sh').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(st)+'&url='+encodeURIComponent(location.href.split('#')[0]);
   setTimeout(()=>{if(state==='clear')$('ov').style.display='flex'},900);
 }
 $('next').onclick=()=>{ensureAudio();level++;variant=0;load()};

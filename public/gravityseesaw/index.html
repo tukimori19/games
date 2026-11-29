@@ -33,7 +33,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mute{position:fixed;right:10px;bottom:max(10px,env(safe-area-inset-bottom));width:44px;height:44px;border-radius:50%;border:2px solid #2b4285;background:#16264d;color:#fff;font-size:19px;z-index:6}
 #banner{position:fixed;left:0;right:0;top:calc(max(8px,env(safe-area-inset-top)) + 58px);text-align:center;font-weight:900;font-size:clamp(20px,6vw,34px);pointer-events:none;opacity:0;text-shadow:0 0 14px currentColor}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none}
-.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:rgba(7,13,32,.9);text-align:center;padding:20px;z-index:4;overflow:auto}
+.ov{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;background:rgba(7,13,32,.9);text-align:center;padding:20px;z-index:4;overflow:auto}
 .ov.hide{display:none}
 h1{margin:0;font-size:clamp(38px,11vw,76px);line-height:1.05;background:linear-gradient(90deg,#ffd23f,#ff5c8a);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900}
 .sub{font-size:clamp(13px,3.5vw,18px);opacity:.85;line-height:1.6}
@@ -52,6 +52,7 @@ a.sh{background:#000;color:#fff;border:2px solid #fff}a.bmc{background:#ffdd00;c
 #cause{font-size:14px;opacity:.8}
 </style>
 <script src="/track.js" defer></script>
+<script src="/kit.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -85,7 +86,7 @@ a.sh{background:#000;color:#fff;border:2px solid #fff}a.bmc{background:#ffdd00;c
   <button class="btn" id="retry">もう一度</button>
   <a class="sh" id="share" target="_blank" rel="noopener noreferrer">Xでシェア</a>
   <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
-  <div class="links"><a href="../">ほかのゲームを見る</a></div>
+  <div class="kit"></div>
 </div>
 
 <script>
@@ -213,7 +214,8 @@ function finish(){
   $('rank').textContent='称号: '+rank;
   $('cause').textContent='ゲームオーバー: '+dieKind;
   const txt='グラビティ・シーソーで'+score+'点！（最大傾き'+maxTilt.toFixed(1)+'° / '+rank+'）#グラビティシーソー';
-  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(txt)+'&url='+encodeURIComponent(location.href.split('#')[0]);
+  const st=(window.Kit?Kit.result({game:'gravityseesaw',el:$('result'),ratio:score/400,score:mode==='daily'?null:score,fmt:v=>v+'点',text:txt}):txt);
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(st)+'&url='+encodeURIComponent(location.href.split('#')[0]);
   $('result').classList.remove('hide');
 }
 $('start').onclick=()=>startGame('normal');$('daily').onclick=()=>startGame('daily');$('retry').onclick=()=>startGame(mode);
