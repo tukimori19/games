@@ -54,7 +54,7 @@ footer a{color:var(--accent)}
 <footer>ゲームが気に入ったら <a href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">コーヒーを贈って応援</a> してもらえると嬉しいです。<br><small style="opacity:.7">サービス改善のため、Cookieを使わない匿名のアクセス集計を行っています。</small></footer>
 </main>
 <script>
-(function(){try{var g=Kit.pick(1)[0],src=document.querySelector('a.g[href="./'+g.id+'/"]');if(!src)return;var b=document.getElementById('pick');var c=src.cloneNode(true);c.querySelector('b').textContent=g.icon+' '+g.name;b.appendChild(c);b.style.display='block'}catch(e){}})();
+(function(){try{var g=Kit.pick(1)[0],src=document.querySelector('a.g[href="./'+g.id+'/"]');if(!src)return;var b=document.getElementById('pick');var c=src.cloneNode(true);c.querySelector('b').textContent=g.icon+' '+g.name;b.appendChild(c);b.style.display='block';src.closest('li').style.display='none'}catch(e){}})();
 </script>
 </body>
 </html>
