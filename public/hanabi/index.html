@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
-<title>連鎖花火（試作）| ひまつぶしゲーム広場</title>
+<title>連鎖花火 | ひまつぶしゲーム広場</title>
+<meta name="description" content="夜空を1回タップするだけ！ 火の玉が次々に開く連鎖花火。今日の夜空は全員おなじ配置、何発咲かせられる？">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="連鎖花火｜1タップで夜空を満開に">
+<meta property="og:description" content="夜空を1回タップするだけ！ 火の玉が次々に開く連鎖花火。今日の夜空は全員おなじ配置、何発咲かせられる？">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/hanabi/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/hanabi/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="連鎖花火｜1タップで夜空を満開に">
+<meta name="twitter:description" content="夜空を1回タップするだけ！ 火の玉が次々に開く連鎖花火。今日の夜空は全員おなじ配置、何発咲かせられる？">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/hanabi/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <script src="/kit.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -38,8 +52,7 @@ a.sh{background:#000;color:#fff;border:1px solid #555}a.bmc{background:#ffdd00;c
 <button id="mute" aria-label="ミュート">🔊</button>
 
 <div class="ov" id="title">
-  <div class="sub">試作版</div>
-  <h1>連鎖花火</h1>
+    <h1>連鎖花火</h1>
   <div class="sub">夜空のどこかを<b>1回タップ</b>するだけ。<br>爆発に触れた火の玉が次々に開いて連鎖する！<br>1日3発。今日の夜空は全員おなじ配置です。</div>
   <button class="btn" id="daily">🎆 今日の3発</button>
   <button class="btn alt" id="free">練習（ランダムな夜空）</button>
@@ -101,7 +114,7 @@ function newSky(){
   exps=[];shotScore=0;tapped=false;$('curV').textContent=0;$('shotV').textContent=(shot+1)+'/'+SHOTS;$('hint').classList.remove('hide');
 }
 function start(m){
-  ac();mode=m;shot=0;total=0;shotScores=[];maxDepth=0;parts=[];
+  ac();window.track&&window.track('play');mode=m;shot=0;total=0;shotScores=[];maxDepth=0;parts=[];
   ax.clearRect(0,0,FW,FH);
   $('modeL').textContent=m==='daily'?'今日の夜空':'練習';$('totV').textContent=0;
   $('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.remove('hide');
@@ -171,12 +184,12 @@ function bestKey(){return 'hb_best_'+today()}
 function showTodayBest(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('todayBest').textContent=b?'今日のベスト（デイリー）: '+b+' 発':''}
 showTodayBest();
 function finish(){
-  state='over';$('hud').classList.add('hide');fanfare();
+  state='over';$('hud').classList.add('hide');fanfare();window.track&&window.track('score',total);
   let nb='';if(mode==='daily'){let b=0;try{b=+localStorage.getItem(bestKey())||0}catch(e){}if(total>b){try{localStorage.setItem(bestKey(),total)}catch(e){}nb=b?'（今日のベスト更新！）':''}}
   $('big').textContent=total;$('rMode').textContent=(mode==='daily'?'今日の夜空 '+today().slice(5).replace('-','/'):'練習')+' '+nb;
   $('shots').replaceChildren(...shotScores.map((s,i)=>{const e=document.createElement('span');e.textContent=(i+1)+'発目 '+s;return e}));
   const txt='連鎖花火で '+total+' 発の花火を咲かせた！（'+shotScores.join(' / ')+'）#連鎖花火';
-  const st=window.Kit?Kit.result({game:'hanabi',el:$('result'),ratio:total/(N*SHOTS*.55),score:mode==='daily'?total:null,fmt:v=>v+' 発',text:txt}):txt;
+  const st=window.Kit?Kit.result({game:'hanabi',el:$('result'),ratio:total/(N*SHOTS*.7),score:mode==='daily'?total:null,fmt:v=>v+' 発',text:txt}):txt;
   $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(st)+'&url='+encodeURIComponent(location.href.split('#')[0]);
   makeImage();$('result').classList.remove('hide');
 }

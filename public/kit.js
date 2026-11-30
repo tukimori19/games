@@ -7,7 +7,8 @@
     { id: 'onestroke', name: '一筆書きパズル', icon: '✏️', tag: '全部の線を1回ずつなぞる' },
     { id: 'blackhole', name: 'ブラックホール・スイーパー', icon: '🕳️', tag: '指がブラックホール！45秒で吸い尽くせ' },
     { id: 'mirrorcut', name: 'ミラー・カット', icon: '🔪', tag: '食べ物をぴったり半分こ' },
-    { id: 'gravityseesaw', name: 'グラビティ・シーソー', icon: '⚖️', tag: '消すと傾く物理パズル' }
+    { id: 'gravityseesaw', name: 'グラビティ・シーソー', icon: '⚖️', tag: '消すと傾く物理パズル' },
+    { id: 'hanabi', name: '連鎖花火', icon: '🎆', tag: '1タップで夜空を満開に' }
   ];
   var RANKS = [['D', 0], ['C', .2], ['B', .4], ['A', .6], ['S', .8], ['SS', 1]];
 
