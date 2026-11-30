@@ -8,7 +8,8 @@
     { id: 'blackhole', name: 'ブラックホール・スイーパー', icon: '🕳️', tag: '指がブラックホール！45秒で吸い尽くせ' },
     { id: 'mirrorcut', name: 'ミラー・カット', icon: '🔪', tag: '食べ物をぴったり半分こ' },
     { id: 'gravityseesaw', name: 'グラビティ・シーソー', icon: '⚖️', tag: '消すと傾く物理パズル' },
-    { id: 'hanabi', name: '連鎖花火', icon: '🎆', tag: '1タップで夜空を満開に' }
+    { id: 'hanabi', name: '連鎖花火', icon: '🎆', tag: '1タップで夜空を満開に' },
+    { id: 'mochitower', name: 'もちもちタワー', icon: '🍡', tag: 'もちっこを30秒で積み上げろ' }
   ];
   var RANKS = [['D', 0], ['C', .2], ['B', .4], ['A', .6], ['S', .8], ['SS', 1]];
 

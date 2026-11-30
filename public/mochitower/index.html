@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
-<title>もちもちタワー（試作）| ひまつぶしゲーム広場</title>
+<title>もちもちタワー | ひまつぶしゲーム広場</title>
+<meta name="description" content="ゆらゆら揺れるもちっこをタップで落とすだけ！ むにゅっとくっつくから崩れにくい。30秒で何cm積める？">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="もちもちタワー｜もちっこを積み上げろ">
+<meta property="og:description" content="ゆらゆら揺れるもちっこをタップで落とすだけ！ むにゅっとくっつくから崩れにくい。30秒で何cm積める？">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/mochitower/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/mochitower/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="もちもちタワー｜もちっこを積み上げろ">
+<meta name="twitter:description" content="ゆらゆら揺れるもちっこをタップで落とすだけ！ むにゅっとくっつくから崩れにくい。30秒で何cm積める？">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/mochitower/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <script src="/kit.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -37,7 +51,6 @@ a.sh{background:#000;color:#fff}a.bmc{background:#ffdd00;color:#3d2314}button.sv
 <button id="mute" aria-label="ミュート">🔊</button>
 
 <div class="ov" id="title">
-  <div class="sub">試作版</div>
   <h1>もちもちタワー</h1>
   <canvas id="tc" width="300" height="190" style="width:200px;height:127px"></canvas>
   <div class="sub">ゆらゆら揺れるもちっこを<b>タップで落とす</b>だけ。<br>もちだから、むにゅっとくっつく！<br>30秒で何cm積めるかな？</div>
@@ -180,7 +193,7 @@ function nextPiece(){
 }
 function topY(){const t=tower[tower.length-1];return t?t.y+t.h*.9:0}
 function start(m){
-  ac();mode=m;R=m==='daily'?rng(today()+'tower'):Math.random;
+  ac();window.track&&window.track('play');mode=m;R=m==='daily'?rng(today()+'tower'):Math.random;
   tower=[{x:FW/2,y:0,w:170,h:120,face:'smile',sq:0,base:true}];
   falling=[];camY=0;tLeft=TIME;count=0;perfects=0;bestStreak=0;streak=0;misses=0;pops=[];
   nextPiece();state='play';
@@ -258,7 +271,7 @@ requestAnimationFrame(loop);
 let imgBlob=null;const bestKey=()=>'mt_best_'+today();
 (()=>{let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: '+b+'cm'})();
 function finish(){
-  state='end';cur=null;sfx.end();const H=height();
+  state='end';cur=null;sfx.end();const H=height();window.track&&window.track('score',H);
   const top=tower[tower.length-1];if(!top.base&&top.face==='wow'){top.face='happy'}
   setTimeout(()=>{
     state='over';$('hud').classList.add('hide');
