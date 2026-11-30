@@ -56,7 +56,7 @@
       if (best != null && o.fmt) box.append(el('div', 'kd', (isBest ? '🎉 今日のベスト更新！ ' : '今日のベスト ') + o.fmt(best)));
       box.append(el('div', 'km', 'ほかのゲームも遊ぶ'));
       pick(o.n || 2, o.game).forEach(function (g) {
-        var a = el('a', 'kg'); a.href = '/' + g.id + '/';
+        var a = el('a', 'kg'); a.href = (window.KIT_BASE || '') + '/' + g.id + '/'; if (window.KIT_BASE) { a.target = '_blank'; a.rel = 'noopener' }
         var t = el('span'); t.append(el('b', '', g.name), el('small', '', g.tag));
         a.append(el('i', '', g.icon), t); box.append(a);
       });
