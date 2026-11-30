@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>ワンライン・ドミノ（試作）| ひまつぶしゲーム広場</title>
+<script src="/kit.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#f4ead8;color:#3d2314;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:8px;left:0;right:0;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:2}
+#hud div{background:#fffaf0;border:2px solid #7a4a22;border-radius:10px;padding:3px 10px;text-align:center;min-width:76px;box-shadow:0 2px 0 #7a4a22}
+#hud small{display:block;font-size:10px;opacity:.7}#hud b{font-size:18px;font-variant-numeric:tabular-nums}
+#ink{position:fixed;top:62px;left:50%;transform:translateX(-50%);width:200px;height:8px;background:#e2d2b4;border-radius:5px;z-index:2;pointer-events:none;overflow:hidden}#ink i{display:block;height:100%;background:linear-gradient(90deg,#ff5c7a,#ffb02e,#ffe45c,#5cd65c,#4dbbff,#9a6bff);width:0}
+#theme{position:fixed;top:76px;left:0;right:0;text-align:center;font-weight:800;font-size:14px;z-index:2;pointer-events:none}
+#ctrl{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:center;gap:10px;z-index:3}
+#ctrl button{border:0;border-radius:14px;padding:12px 22px;font-size:17px;font-weight:900;font-family:inherit;cursor:pointer}
+#go{background:#e8412f;color:#fff;box-shadow:0 4px 0 #9c2416}#redo{background:#fffaf0;color:#3d2314;border:2px solid #7a4a22!important;box-shadow:0 3px 0 #7a4a22}
+#msg{position:fixed;left:0;right:0;top:40%;text-align:center;font-size:30px;font-weight:900;pointer-events:none;z-index:2;color:#e8412f;text-shadow:0 2px 0 #fff;opacity:0;transition:opacity .2s}
+#mute{position:fixed;right:10px;top:10px;z-index:6;width:38px;height:38px;border-radius:50%;border:2px solid #7a4a22;background:#fffaf0;font-size:16px}
+.ov{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;background:rgba(244,234,216,.94);text-align:center;padding:20px;overflow:auto}
+.hide{display:none!important}
+h1{margin:0;font-size:32px;color:#e8412f;text-shadow:0 3px 0 #7a4a22}
+.sub{font-size:14px;line-height:1.6;opacity:.9}
+.btn{border:0;border-radius:14px;padding:13px 26px;font-size:18px;font-weight:900;color:#fff;background:#e8412f;box-shadow:0 4px 0 #9c2416;font-family:inherit;cursor:pointer;min-width:240px}
+.btn.alt{background:#4dbbff;box-shadow:0 4px 0 #1d6fa8;font-size:15px;padding:10px 20px}
+a.sh,a.bmc,button.sv{display:inline-block;border-radius:12px;padding:10px 20px;font-weight:800;text-decoration:none;min-width:220px;font-size:15px;font-family:inherit;border:0;cursor:pointer}
+a.sh{background:#000;color:#fff}a.bmc{background:#ffdd00;color:#3d2314}button.sv{background:#9a6bff;color:#fff}
+#big{font-size:60px;font-weight:900;line-height:1;color:#e8412f}
+#rstat{display:flex;gap:8px;justify-content:center}#rstat span{background:#fffaf0;border:2px solid #7a4a22;border-radius:8px;padding:4px 10px;font-size:13px}
+#preview{max-width:230px;width:58vw;border-radius:10px;border:2px solid #7a4a22}
+.links a{color:#e8412f;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide"><div><small id="modeL">今日のお題</small><b id="nV">0</b></div><div><small>倒れた</small><b id="fV">0</b></div><div><small>一致度</small><b id="mV">-</b></div></div>
+<div id="ink" class="hide"><i></i></div>
+<div id="theme" class="hide"></div>
+<div id="msg"></div>
+<div id="ctrl" class="hide"><button id="redo">描き直す</button><button id="go">倒す！</button></div>
+<button id="mute" aria-label="ミュート">🔊</button>
+
+<div class="ov" id="title">
+  <div class="sub">試作版</div>
+  <h1>ワンライン・ドミノ</h1>
+  <div class="sub">指で<b>1本の線</b>を描くとドミノが並ぶ。<br>「倒す！」でカチカチ連鎖！<br>今日のお題の形をなぞるほど高得点。<br><small>※ 急に曲げすぎると途中で止まるよ</small></div>
+  <button class="btn" id="daily">✏️ 今日のお題</button>
+  <button class="btn alt" id="free">自由に描く</button>
+  <div class="sub" id="todayBest"></div>
+  <div class="links"><a href="/">ほかのゲーム</a></div>
+</div>
+
+<div class="ov hide" id="result">
+  <div class="sub" id="rMode">RESULT</div>
+  <div id="big">0</div>
+  <div id="rstat"></div>
+  <img id="preview" alt="結果画像">
+  <button class="sv" id="save">🖼 結果画像を保存</button>
+  <a class="sh" id="share" target="_blank" rel="noopener noreferrer">𝕏 で結果をシェア</a>
+  <button class="btn alt" id="again">もう一度</button>
+  <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
+  <div class="kit"></div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const FW=600,FH=900,SP=13,DL=20,DT=5,MAXD=180,BEND=58*Math.PI/180,NEAR=26;
+const cv=$('c'),cx=cv.getContext('2d');
+let sc=1,ox=0,oy=0,dpr=1;
+function resize(){dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;sc=Math.min(innerWidth/FW,(innerHeight-40)/FH);ox=(innerWidth-FW*sc)/2;oy=(innerHeight-FH*sc)/2+10}
+addEventListener('resize',resize);resize();
+function today(){return window.Kit?Kit.today():new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+
+// ---- お題（すべて 600x900 の中央付近）----
+const CX=300,CY=470;
+const SHAPES=[
+ ['ハート',t=>{const a=t*Math.PI*2;return[CX+16*Math.pow(Math.sin(a),3)*14,CY-(13*Math.cos(a)-5*Math.cos(2*a)-2*Math.cos(3*a)-Math.cos(4*a))*14]}],
+ ['うずまき',t=>{const a=t*Math.PI*2*2.6,r=30+t*210;return[CX+Math.cos(a)*r,CY+Math.sin(a)*r]}],
+ ['なみなみ',t=>[60+t*480,CY+Math.sin(t*Math.PI*4)*120]],
+ ['まる',t=>{const a=t*Math.PI*2-Math.PI/2;return[CX+Math.cos(a)*220,CY+Math.sin(a)*220]}],
+ ['むげん∞',t=>{const a=t*Math.PI*2,d=1+Math.sin(a)**2;return[CX+250*Math.cos(a)/d,CY+250*Math.sin(a)*Math.cos(a)/d]}],
+ ['ほし★',t=>{const k=t*10,i=Math.floor(k)%10,f=k-Math.floor(k),P=j=>{const a=-Math.PI/2+j*Math.PI/5,r=j%2?95:240;return[CX+Math.cos(a)*r,CY+Math.sin(a)*r]};const p=P(i),q=P(i+1);return[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f]}],
+ ['S字',t=>{const a=t*Math.PI*2;return[CX+Math.sin(a)*170,CY-260+t*520]}],
+];
+let guide=[],themeName='';
+function buildGuide(){const s=SHAPES[hash(today())%SHAPES.length];themeName=s[0];guide=[];for(let i=0;i<=400;i++)guide.push(s[1](i/400))}
+
+// ---- sound ----
+let AC=null,muted=false;try{muted=localStorage.getItem('dm_mute')==='1'}catch(e){}
+$('mute').textContent=muted?'🔇':'🔊';
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+let lastClick=0;
+function click(i){const a=ac();if(!a||muted)return;const t=a.currentTime;if(t-lastClick<.018)return;lastClick=t;
+  const o=a.createOscillator(),g=a.createGain(),f=a.createBiquadFilter();o.type='square';o.frequency.value=1400+((i*37)%9)*60+Math.min(i,150)*4;f.type='bandpass';f.frequency.value=2600;f.Q.value=3;
+  g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.04);o.connect(f).connect(g).connect(a.destination);o.start(t);o.stop(t+.05)}
+function chime(ok){const a=ac();if(!a||muted)return;(ok?[523,659,784,1046,1318]:[440,349]).forEach((fq,i)=>{const t=a.currentTime+i*.09,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=fq;g.gain.setValueAtTime(.13,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.4)})}
+function pen(){const a=ac();if(!a||muted)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(.03,t);g.gain.exponentialRampToValueAtTime(.001,t+.03);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.04)}
+$('mute').onclick=e=>{muted=!muted;try{localStorage.setItem('dm_mute',muted?'1':'0')}catch(_){}$('mute').textContent=muted?'🔇':'🔊';e.stopPropagation()};
+
+// ---- state ----
+let mode='daily',state='title',doms=[],drawing=false,lastPt=null,fallIdx=-1,fallen=0,broke=-1,match=0,score=0,popups=[];
+function start(m){
+  ac();mode=m;$('title').classList.add('hide');$('result').classList.add('hide');
+  ['hud','ink','ctrl','theme'].forEach(i=>$(i).classList.remove('hide'));
+  $('modeL').textContent=m==='daily'?'お題':'自由';
+  if(m==='daily'){buildGuide();$('theme').textContent='今日のお題：「'+themeName+'」をなぞろう（▶から）'}else{guide=[];$('theme').textContent='好きな線を1本描こう'}
+  $('nV').textContent=m==='daily'?themeName:'—';reset();
+}
+function reset(){doms=[];drawing=false;lastPt=null;fallIdx=-1;fallen=0;broke=-1;state='draw';popups=[];$('fV').textContent=0;$('mV').textContent='-';$('go').disabled=true;$('go').style.opacity=.5;ink()}
+function ink(){$('ink').firstChild.style.width=(doms.length/MAXD*100)+'%'}
+$('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);
+$('redo').onclick=()=>{if(state==='draw'||state==='ready')reset()};
+$('go').onclick=()=>{if(state!=='ready')return;ac();state='fall';fallIdx=0;doms[0].f=.001;$('ctrl').classList.add('hide')};
+
+function toField(e){return[(e.clientX-ox)/sc,(e.clientY-oy)/sc]}
+function addPoint(x,y){
+  if(!lastPt){lastPt=[x,y];doms.push({x,y,a:0,f:0,h:0});return}
+  let [lx,ly]=lastPt;let dx=x-lx,dy=y-ly,d=Math.hypot(dx,dy);
+  while(d>=SP&&doms.length<MAXD){lx+=dx/d*SP;ly+=dy/d*SP;doms.push({x:lx,y:ly,a:0,f:0,h:doms.length*2.1%360});dx=x-lx;dy=y-ly;d=Math.hypot(dx,dy);if(doms.length%6===0)pen()}
+  lastPt=[lx,ly];
+  for(let i=1;i<doms.length;i++){doms[i].a=Math.atan2(doms[i].y-doms[i-1].y,doms[i].x-doms[i-1].x)}if(doms.length>1)doms[0].a=doms[1].a;
+  ink();
+}
+cv.addEventListener('pointerdown',e=>{if(state!=='draw')return;ac();if(doms.length)reset();drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=toField(e);addPoint(x,y)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const[x,y]=toField(e);addPoint(x,y)});
+const up=()=>{if(!drawing)return;drawing=false;if(doms.length>=8){state='ready';$('go').disabled=false;$('go').style.opacity=1;calcMatch();$('mV').textContent=mode==='daily'?Math.round(match*100)+'%':'-'}else reset()};
+cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+
+function calcMatch(){
+  if(!guide.length){match=1;return}
+  const near=(p,arr)=>{let b=1e9;for(const q of arr){const d=(p[0]-(q.x??q[0]))**2+(p[1]-(q.y??q[1]))**2;if(d<b)b=d}return Math.sqrt(b)};
+  let cov=0;for(let i=0;i<guide.length;i+=4)if(near(guide[i],doms)<NEAR)cov++;cov/=Math.ceil(guide.length/4);
+  let pre=0;for(const d of doms)if(near([d.x,d.y],guide)<NEAR)pre++;pre/=doms.length;
+  match=cov*pre;
+}
+function angDiff(a,b){let d=a-b;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;return Math.abs(d)}
+function flash(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>m.style.opacity=0,900)}
+
+function step(dt){
+  if(state!=='fall')return;
+  let active=false;
+  for(let i=0;i<doms.length;i++){const d=doms[i];if(d.f>0&&d.f<1){active=true;d.f=Math.min(1,d.f+dt*11);
+    if(d.f>=.55&&!d.next){d.next=true;fallen++;$('fV').textContent=fallen;click(i);
+      if(fallen%25===0)popups.push({x:d.x,y:d.y,t:0,s:fallen+'!'});
+      const n=doms[i+1];if(n){if(angDiff(n.a,d.a)>BEND){broke=i+1;n.wob=1}else n.f=.001}}
+    if(d.f>=1&&!d.next){d.next=true;fallen++}}}
+  for(const p of popups)p.t+=dt;popups=popups.filter(p=>p.t<1);
+  if(!active){state='done';setTimeout(finish,broke>=0?900:600);if(broke>=0)flash('ストップ…')}
+}
+function domRect(c,d,i,alpha){
+  const f=d.f,cos=Math.cos(d.a),sin=Math.sin(d.a);
+  // 立っている：進行方向に薄く（DT）・横に長い（DL）。倒れる：進行方向へ伸びる
+  const along=DT+(DL-DT)*f,off=(DL/2)*f,wide=DL*(1-.15*f);
+  c.save();c.translate(d.x+cos*off,d.y+sin*off);c.rotate(d.a);
+  if(d.wob){c.rotate(Math.sin(performance.now()/60)*.08)}
+  c.fillStyle='rgba(60,30,10,'+(.18*(1-f*.5))+')';c.fillRect(-along/2+2,-wide/2+3,along,wide);
+  c.fillStyle='hsla('+d.h+',80%,'+(f>0?55:60)+'%,'+alpha+')';c.fillRect(-along/2,-wide/2,along,wide);
+  c.fillStyle='rgba(255,255,255,'+(.5*alpha*(f>.5?1:.4))+')';c.fillRect(-along/2,-wide/2,Math.max(1.5,along*.35),wide);
+  c.restore();
+}
+function drawScene(c,forImage){
+  c.fillStyle='#f4ead8';c.fillRect(0,0,FW,FH);
+  c.strokeStyle='rgba(122,74,34,.07)';c.lineWidth=1;for(let x=0;x<=FW;x+=30){c.beginPath();c.moveTo(x,0);c.lineTo(x,FH);c.stroke()}for(let y=0;y<=FH;y+=30){c.beginPath();c.moveTo(0,y);c.lineTo(FW,y);c.stroke()}
+  if(guide.length){c.strokeStyle='rgba(232,65,47,.28)';c.lineWidth=NEAR*1.3;c.lineCap='round';c.lineJoin='round';c.beginPath();guide.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
+    c.strokeStyle='rgba(232,65,47,.55)';c.lineWidth=2;c.setLineDash([6,8]);c.beginPath();guide.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();c.setLineDash([]);
+    if(!forImage){const p=guide[0],q=guide[3];c.save();c.translate(p[0],p[1]);c.rotate(Math.atan2(q[1]-p[1],q[0]-p[0]));c.fillStyle='#e8412f';c.beginPath();c.moveTo(14,0);c.lineTo(-8,-10);c.lineTo(-8,10);c.fill();c.restore()}}
+  for(let i=doms.length-1;i>=0;i--)domRect(c,doms[i],i,1);
+}
+function draw(){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#e9dcc3';cx.fillRect(0,0,innerWidth,innerHeight);
+  cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
+  drawScene(cx,false);
+  if(broke>=0&&doms[broke]){const d=doms[broke];cx.strokeStyle='#e8412f';cx.lineWidth=4;cx.beginPath();cx.arc(d.x,d.y,18,0,7);cx.stroke()}
+  cx.font='900 28px sans-serif';cx.textAlign='center';
+  for(const p of popups){cx.globalAlpha=1-p.t;cx.fillStyle='#e8412f';cx.strokeStyle='#fff';cx.lineWidth=5;cx.strokeText(p.s,p.x,p.y-20-p.t*40);cx.fillText(p.s,p.x,p.y-20-p.t*40)}cx.globalAlpha=1;
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);if(state==='title')demo(dt);draw();requestAnimationFrame(loop)}
+// タイトル背景：うずまきが倒れ続けるデモ
+let demoT=0;
+function demo(dt){
+  demoT+=dt;if(!doms.length||demoT>6){demoT=0;doms=[];lastPt=null;for(let i=0;i<=300;i++){const a=i/300*Math.PI*2*2.2,r=40+i/300*230;const x=300+Math.cos(a)*r,y=470+Math.sin(a)*r;if(!lastPt){lastPt=[x,y];doms.push({x,y,a:0,f:0,h:0})}else{let [lx,ly]=lastPt,dx=x-lx,dy=y-ly,d=Math.hypot(dx,dy);while(d>=SP){lx+=dx/d*SP;ly+=dy/d*SP;doms.push({x:lx,y:ly,a:0,f:0,h:doms.length*2.1%360});dx=x-lx;dy=y-ly;d=Math.hypot(dx,dy)}lastPt=[lx,ly]}}
+    for(let i=1;i<doms.length;i++)doms[i].a=Math.atan2(doms[i].y-doms[i-1].y,doms[i].x-doms[i-1].x);doms[0].a=doms[1].a;doms[0].f=.001}
+  for(let i=0;i<doms.length;i++){const d=doms[i];if(d.f>0&&d.f<1){d.f=Math.min(1,d.f+dt*11);if(d.f>=.55&&!d.next){d.next=true;if(doms[i+1])doms[i+1].f=.001}}}
+}
+requestAnimationFrame(loop);
+
+// ---- result ----
+let imgBlob=null;
+const bestKey=()=>'dm_best_'+today();
+(function(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: '+b+' 点'})();
+function finish(){
+  state='over';['hud','ink','ctrl','theme'].forEach(i=>$(i).classList.add('hide'));
+  const rate=fallen/doms.length,clear=broke<0;chime(clear);
+  score=mode==='daily'?Math.round(1000*match*rate):fallen;
+  let nb='';if(mode==='daily'){let b=0;try{b=+localStorage.getItem(bestKey())||0}catch(e){}if(score>b){try{localStorage.setItem(bestKey(),score)}catch(e){}nb=b?'（今日のベスト更新！）':''}}
+  $('big').textContent=mode==='daily'?score+'点':fallen+'枚';
+  $('rMode').textContent=(mode==='daily'?'お題「'+themeName+'」':'自由に描く')+' '+nb;
+  const st=[['倒れた',fallen+' / '+doms.length+'枚'],...(mode==='daily'?[['一致度',Math.round(match*100)+'%']]:[]),['結果',clear?'完走！':'途中でストップ']];
+  $('rstat').replaceChildren(...st.map(s=>{const e=document.createElement('span');e.textContent=s[0]+' '+s[1];return e}));
+  const txt=mode==='daily'?'ワンライン・ドミノ お題「'+themeName+'」で'+score+'点！（'+fallen+'枚'+(clear?'完走':'')+'・一致度'+Math.round(match*100)+'%）#ワンラインドミノ':'ワンライン・ドミノで'+fallen+'枚倒した！#ワンラインドミノ';
+  const s2=window.Kit?Kit.result({game:'domino',el:$('result'),ratio:mode==='daily'?score/850:fallen/MAXD,score:mode==='daily'?score:null,fmt:v=>v+'点',text:txt}):txt;
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(s2)+'&url='+encodeURIComponent(location.href.split('#')[0]);
+  makeImage(clear);$('result').classList.remove('hide');
+}
+function makeImage(clear){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#f4ead8';x.fillRect(0,0,W,H);
+  const s=Math.min(W/FW,(H-260)/FH)*1.02,dx=(W-FW*s)/2,dy=170;
+  x.save();x.translate(dx,dy);x.scale(s,s);drawScene(x,true);x.restore();
+  x.textAlign='center';x.fillStyle='#e8412f';x.font='900 66px "Hiragino Maru Gothic ProN",sans-serif';x.fillText('ワンライン・ドミノ',W/2,92);
+  x.fillStyle='#7a4a22';x.font='bold 32px sans-serif';x.fillText(mode==='daily'?today().replace(/-/g,'/')+' お題「'+themeName+'」':'自由に描く',W/2,142);
+  x.font='900 96px sans-serif';x.fillStyle='#e8412f';x.fillText(mode==='daily'?score+' 点':fallen+' 枚',W/2,H-80);
+  x.font='bold 26px sans-serif';x.fillStyle='rgba(61,35,20,.7)';x.fillText(fallen+'枚'+(clear?' 完走！':'')+'  games.tukimori19.workers.dev',W/2,H-28);
+  $('preview').src=c.toDataURL('image/jpeg',.85);imgBlob=null;c.toBlob(b=>imgBlob=b,'image/png');
+}
+$('save').onclick=async()=>{
+  if(!imgBlob)return;const f=new File([imgBlob],'domino.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'#ワンラインドミノ'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(imgBlob);a.download='domino.png';document.body.appendChild(a);a.click();a.remove();
+};
+window.__dm={get state(){return state},get doms(){return doms},get guide(){return guide},toScreen:(x,y)=>[ox+x*sc,oy+y*sc]};
+})();
+</script>
+</body>
+</html>

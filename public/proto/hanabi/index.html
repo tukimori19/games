@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>連鎖花火（試作）| ひまつぶしゲーム広場</title>
+<script src="/kit.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#050818;color:#fff;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:8px;left:0;right:0;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:2}
+#hud div{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:4px 10px;text-align:center;min-width:70px}
+#hud small{display:block;font-size:10px;opacity:.7}#hud b{font-size:20px;font-variant-numeric:tabular-nums}
+#msg{position:fixed;left:0;right:0;top:20%;text-align:center;font-size:30px;font-weight:900;pointer-events:none;z-index:2;text-shadow:0 0 12px #ff5cf0,0 0 24px #4df3ff;opacity:0;transition:opacity .2s}
+#hint{position:fixed;left:0;right:0;bottom:18px;text-align:center;font-size:14px;opacity:.8;pointer-events:none;z-index:2}
+#mute{position:fixed;right:10px;bottom:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff;font-size:18px}
+.ov{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;background:rgba(5,8,24,.86);text-align:center;padding:20px;overflow:auto}
+.hide{display:none!important}
+h1{margin:0;font-size:34px;letter-spacing:2px;background:linear-gradient(90deg,#ffe45c,#ff5cf0,#4df3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{opacity:.85;font-size:14px;line-height:1.6}
+.btn{border:0;border-radius:14px;padding:13px 26px;font-size:18px;font-weight:900;color:#1a0b2e;background:linear-gradient(180deg,#ffe45c,#ffb02e);box-shadow:0 4px 0 #b86f00;font-family:inherit;cursor:pointer;min-width:240px}
+.btn.alt{background:linear-gradient(180deg,#8be9ff,#4dbbff);box-shadow:0 4px 0 #1d6fa8;font-size:15px;padding:10px 20px}
+a.sh,a.bmc,button.sv{display:inline-block;border-radius:12px;padding:10px 20px;font-weight:800;text-decoration:none;min-width:220px;font-size:15px;font-family:inherit;border:0;cursor:pointer}
+a.sh{background:#000;color:#fff;border:1px solid #555}a.bmc{background:#ffdd00;color:#3d2314}button.sv{background:#ff5cf0;color:#fff}
+#big{font-size:64px;font-weight:900;line-height:1;text-shadow:0 0 16px #ff5cf0}
+#shots{display:flex;gap:8px;justify-content:center}#shots span{background:rgba(255,255,255,.1);border-radius:8px;padding:4px 10px;font-size:13px}
+#preview{max-width:240px;width:60vw;border-radius:10px;border:1px solid rgba(255,255,255,.25)}
+.links a{color:#8be9ff;font-size:13px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide"><div><small id="modeL">今日の夜空</small><b id="shotV">1/3</b></div><div><small>今回の連鎖</small><b id="curV">0</b></div><div><small>合計</small><b id="totV">0</b></div></div>
+<div id="msg"></div>
+<div id="hint" class="hide">好きな場所を1回タップ！</div>
+<button id="mute" aria-label="ミュート">🔊</button>
+
+<div class="ov" id="title">
+  <div class="sub">試作版</div>
+  <h1>連鎖花火</h1>
+  <div class="sub">夜空のどこかを<b>1回タップ</b>するだけ。<br>爆発に触れた火の玉が次々に開いて連鎖する！<br>1日3発。今日の夜空は全員おなじ配置です。</div>
+  <button class="btn" id="daily">🎆 今日の3発</button>
+  <button class="btn alt" id="free">練習（ランダムな夜空）</button>
+  <div class="sub" id="todayBest"></div>
+  <div class="links"><a href="/">ほかのゲーム</a></div>
+</div>
+
+<div class="ov hide" id="result">
+  <div class="sub" id="rMode">RESULT</div>
+  <div id="big">0</div>
+  <div class="sub">発の花火が開いた！</div>
+  <div id="shots"></div>
+  <img id="preview" alt="結果画像">
+  <button class="sv" id="save">🖼 結果画像を保存</button>
+  <a class="sh" id="share" target="_blank" rel="noopener noreferrer">𝕏 で結果をシェア</a>
+  <button class="btn alt" id="again">もう一度</button>
+  <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
+  <div class="kit"></div>
+</div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const FW=600,FH=900,N=60,OR=7,ER=70,SHOTS=3;
+const PAL=['#ff4d6d','#ffb02e','#ffe45c','#7dff6b','#4df3ff','#6b8bff','#c86bff','#ff5cf0'];
+const cv=$('c'),cx=cv.getContext('2d');
+const art=document.createElement('canvas');art.width=FW;art.height=FH;const ax=art.getContext('2d');
+let sc=1,ox=0,oy=0,dpr=1;
+function resize(){dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;sc=Math.min(innerWidth/FW,innerHeight/FH);ox=(innerWidth-FW*sc)/2;oy=(innerHeight-FH*sc)/2}
+addEventListener('resize',resize);resize();
+
+function today(){return window.Kit?Kit.today():new Date(Date.now()+9*3600e3).toISOString().slice(0,10)}
+function rng(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+
+// ---- sound ----
+let AC=null,muted=false;try{muted=localStorage.getItem('hb_mute')==='1'}catch(e){}
+$('mute').textContent=muted?'🔇':'🔊';
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();return AC}
+let noiseBuf=null,lastSnd=0;
+function boom(depth){
+  const a=ac();if(!a||muted)return;const t=a.currentTime;if(t-lastSnd<.035)return;lastSnd=t;
+  if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate*.6,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2)}
+  const n=a.createBufferSource();n.buffer=noiseBuf;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=500+Math.min(depth,20)*140;
+  const g=a.createGain();g.gain.setValueAtTime(.35,t);g.gain.exponentialRampToValueAtTime(.001,t+.5);n.connect(f).connect(g).connect(a.destination);n.start(t);
+  const o=a.createOscillator(),og=a.createGain();o.type='triangle';o.frequency.setValueAtTime(330*Math.pow(1.06,Math.min(depth,24)),t);
+  og.gain.setValueAtTime(.12,t);og.gain.exponentialRampToValueAtTime(.001,t+.25);o.connect(og).connect(a.destination);o.start(t);o.stop(t+.3);
+}
+function launch(){const a=ac();if(!a||muted)return;const t=a.currentTime,o=a.createOscillator(),g=a.createGain();o.type='sine';o.frequency.setValueAtTime(300,t);o.frequency.exponentialRampToValueAtTime(1200,t+.25);g.gain.setValueAtTime(.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.32)}
+function fanfare(){const a=ac();if(!a||muted)return;[523,659,784,1046].forEach((f,i)=>{const t=a.currentTime+i*.1,o=a.createOscillator(),g=a.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.4);o.connect(g).connect(a.destination);o.start(t);o.stop(t+.45)})}
+$('mute').onclick=e=>{muted=!muted;try{localStorage.setItem('hb_mute',muted?'1':'0')}catch(_){}$('mute').textContent=muted?'🔇':'🔊';e.stopPropagation()};
+
+// ---- game state ----
+let mode='daily',state='title',shot=0,orbs=[],exps=[],parts=[],shotScore=0,total=0,shotScores=[],maxDepth=0,tapped=false,stars=[];
+function makeStars(){const r=rng('stars');stars=[];for(let i=0;i<120;i++)stars.push([r()*FW,r()*FH*.85,r()*1.3+.3,r()])}
+makeStars();
+function newSky(){
+  const r=mode==='daily'?rng(today()+'#'+shot):Math.random;
+  orbs=[];for(let i=0;i<N;i++){const a=r()*Math.PI*2,s=18+r()*30;orbs.push({x:30+r()*(FW-60),y:40+r()*(FH-160),vx:Math.cos(a)*s,vy:Math.sin(a)*s,c:PAL[Math.floor(r()*PAL.length)],alive:true})}
+  exps=[];shotScore=0;tapped=false;$('curV').textContent=0;$('shotV').textContent=(shot+1)+'/'+SHOTS;$('hint').classList.remove('hide');
+}
+function start(m){
+  ac();mode=m;shot=0;total=0;shotScores=[];maxDepth=0;parts=[];
+  ax.clearRect(0,0,FW,FH);
+  $('modeL').textContent=m==='daily'?'今日の夜空':'練習';$('totV').textContent=0;
+  $('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.remove('hide');
+  state='play';newSky();
+}
+$('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);
+
+function addExp(x,y,c,depth){exps.push({x,y,c,t:0,depth});}
+function rad(e){const t=e.t;if(t<.3)return ER*(t/.3);if(t<1.2)return ER;if(t<1.5)return ER*(1-(t-1.2)/.3);return 0}
+function burst(x,y,c,n,big){
+  for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(big?140:90)+Math.random()*(big?160:110);parts.push({x,y,px:x,py:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:0,L:1+Math.random()*.9,c})}
+}
+function toField(e){return[(e.clientX-ox)/sc,(e.clientY-oy)/sc]}
+cv.addEventListener('pointerdown',e=>{
+  if(state!=='play'||tapped)return;const[x,y]=toField(e);if(x<0||y<0||x>FW||y>FH)return;
+  tapped=true;$('hint').classList.add('hide');launch();addExp(x,y,'#ffffff',0);burst(x,y,'#ffffff',30,false);
+});
+function flash(t){const m=$('msg');m.textContent=t;m.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>m.style.opacity=0,700)}
+const PRAISE=[[10,'ナイス！'],[20,'すごい！'],[30,'大連鎖！！'],[40,'夜空が満開！！！'],[50,'伝説の花火師']];
+
+function step(dt){
+  for(const o of orbs){if(!o.alive)continue;o.x+=o.vx*dt;o.y+=o.vy*dt;if(o.x<OR||o.x>FW-OR){o.vx*=-1;o.x=Math.max(OR,Math.min(FW-OR,o.x))}if(o.y<OR||o.y>FH-90){o.vy*=-1;o.y=Math.max(OR,Math.min(FH-90,o.y))}}
+  for(const e of exps){e.t+=dt;const R=rad(e);if(R<=0)continue;
+    for(const o of orbs){if(!o.alive)continue;const dx=o.x-e.x,dy=o.y-e.y;if(dx*dx+dy*dy<(R+OR)*(R+OR)){o.alive=false;const d=e.depth+1;addExp(o.x,o.y,o.c,d);burst(o.x,o.y,o.c,46,true);boom(shotScore);shotScore++;maxDepth=Math.max(maxDepth,d);$('curV').textContent=shotScore;$('totV').textContent=total+shotScore;
+      for(const p of PRAISE)if(shotScore===p[0])flash(p[1]);}}}
+  exps=exps.filter(e=>e.t<1.5);
+  for(const p of parts){p.px=p.x;p.py=p.y;p.vy+=70*dt;p.vx*=1-1.2*dt;p.vy*=1-1.2*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.l+=dt}
+  parts=parts.filter(p=>p.l<p.L);
+  if(state==='play'&&tapped&&exps.length===0){
+    state='between';shotScores.push(shotScore);total+=shotScore;
+    flash(shotScore+' 発！');
+    setTimeout(()=>{shot++;if(shot<SHOTS){state='play';newSky()}else finish()},1400);
+  }
+}
+function draw(){
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  const g=cx.createLinearGradient(0,0,0,innerHeight);g.addColorStop(0,'#03040f');g.addColorStop(.7,'#0c1238');g.addColorStop(1,'#1b1440');cx.fillStyle=g;cx.fillRect(0,0,innerWidth,innerHeight);
+  cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
+  const tm=performance.now()/1000;
+  for(const s of stars){cx.globalAlpha=.35+.35*Math.sin(tm*1.5+s[3]*9);cx.fillStyle='#fff';cx.fillRect(s[0],s[1],s[2],s[2])}cx.globalAlpha=1;
+  // long-exposure art layer
+  cx.drawImage(art,0,0);
+  // city silhouette
+  cx.fillStyle='#04050c';const r=rng('city');let x=0;while(x<FW){const w=24+r()*40,h=30+r()*70;cx.fillRect(x,FH-h,w-3,h);x+=w}
+  cx.globalCompositeOperation='lighter';
+  for(const e of exps){const R=rad(e);if(R<=0)continue;const gr=cx.createRadialGradient(e.x,e.y,0,e.x,e.y,R);gr.addColorStop(0,e.c+'aa');gr.addColorStop(.7,e.c+'33');gr.addColorStop(1,e.c+'00');cx.fillStyle=gr;cx.beginPath();cx.arc(e.x,e.y,R,0,7);cx.fill()}
+  cx.lineCap='round';
+  for(const p of parts){const a=1-p.l/p.L;cx.strokeStyle=p.c;cx.globalAlpha=a;cx.lineWidth=2.2;cx.beginPath();cx.moveTo(p.px-(p.x-p.px)*2,p.py-(p.y-p.py)*2);cx.lineTo(p.x,p.y);cx.stroke()}
+  cx.globalAlpha=1;
+  for(const o of orbs){if(!o.alive)continue;const gr=cx.createRadialGradient(o.x,o.y,0,o.x,o.y,OR*2.4);gr.addColorStop(0,'#fff');gr.addColorStop(.3,o.c);gr.addColorStop(1,o.c+'00');cx.fillStyle=gr;cx.beginPath();cx.arc(o.x,o.y,OR*2.4,0,7);cx.fill()}
+  cx.globalCompositeOperation='source-over';
+  // accumulate trails to art
+  ax.globalCompositeOperation='lighter';ax.lineCap='round';ax.lineWidth=1.6;
+  for(const p of parts){ax.strokeStyle=p.c;ax.globalAlpha=.22*(1-p.l/p.L);ax.beginPath();ax.moveTo(p.px,p.py);ax.lineTo(p.x,p.y);ax.stroke()}
+  ax.globalAlpha=1;
+  if(ox>2||oy>2){cx.strokeStyle='rgba(255,255,255,.08)';cx.lineWidth=1/sc;cx.strokeRect(0,0,FW,FH)}
+}
+let last=performance.now();
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;if(state==='play'||state==='between'||state==='title')step(dt);draw();requestAnimationFrame(loop)}
+// title backdrop
+mode='free';newSky();$('hint').classList.add('hide');requestAnimationFrame(loop);
+setInterval(()=>{if(state==='title'){const o=orbs[Math.floor(Math.random()*orbs.length)];if(o&&o.alive)burst(o.x,o.y,o.c,30,true)}},700);
+
+// ---- result ----
+let imgBlob=null;
+function bestKey(){return 'hb_best_'+today()}
+function showTodayBest(){let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}$('todayBest').textContent=b?'今日のベスト（デイリー）: '+b+' 発':''}
+showTodayBest();
+function finish(){
+  state='over';$('hud').classList.add('hide');fanfare();
+  let nb='';if(mode==='daily'){let b=0;try{b=+localStorage.getItem(bestKey())||0}catch(e){}if(total>b){try{localStorage.setItem(bestKey(),total)}catch(e){}nb=b?'（今日のベスト更新！）':''}}
+  $('big').textContent=total;$('rMode').textContent=(mode==='daily'?'今日の夜空 '+today().slice(5).replace('-','/'):'練習')+' '+nb;
+  $('shots').replaceChildren(...shotScores.map((s,i)=>{const e=document.createElement('span');e.textContent=(i+1)+'発目 '+s;return e}));
+  const txt='連鎖花火で '+total+' 発の花火を咲かせた！（'+shotScores.join(' / ')+'）#連鎖花火';
+  const st=window.Kit?Kit.result({game:'hanabi',el:$('result'),ratio:total/(N*SHOTS*.55),score:mode==='daily'?total:null,fmt:v=>v+' 発',text:txt}):txt;
+  $('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(st)+'&url='+encodeURIComponent(location.href.split('#')[0]);
+  makeImage();$('result').classList.remove('hide');
+}
+function makeImage(){
+  const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#03040f');g.addColorStop(.75,'#0c1238');g.addColorStop(1,'#1b1440');x.fillStyle=g;x.fillRect(0,0,W,H);
+  const s=Math.min(W/FW,(H-200)/FH),dw=FW*s,dh=FH*s,dx=(W-dw)/2,dy=150;
+  x.fillStyle='#fff';for(const t of stars){x.globalAlpha=.5;x.fillRect(dx+t[0]*s,dy+t[1]*s,t[2]*s,t[2]*s)}x.globalAlpha=1;
+  x.globalCompositeOperation='lighter';for(let i=0;i<2;i++)x.drawImage(art,dx,dy,dw,dh);x.globalCompositeOperation='source-over';
+  x.fillStyle='#04050c';const r=rng('city');let px=0;while(px<FW){const w=24+r()*40,h=30+r()*70;x.fillRect(dx+px*s,dy+(FH-h)*s,(w-3)*s,h*s);px+=w}
+  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px "Hiragino Maru Gothic ProN",sans-serif';x.fillText('連鎖花火',W/2,95);
+  x.font='bold 30px sans-serif';x.fillStyle='rgba(255,255,255,.75)';x.fillText((mode==='daily'?today().replace(/-/g,'/')+' の夜空':'練習'),W/2,135);
+  x.font='900 120px sans-serif';x.fillStyle='#ffe45c';x.shadowColor='#ff5cf0';x.shadowBlur=30;x.fillText(total+' 発',W/2,H-90);x.shadowBlur=0;
+  x.font='bold 26px sans-serif';x.fillStyle='rgba(255,255,255,.7)';x.fillText('games.tukimori19.workers.dev',W/2,H-30);
+  $('preview').src=c.toDataURL('image/jpeg',.85);imgBlob=null;c.toBlob(b=>imgBlob=b,'image/png');
+}
+$('save').onclick=async()=>{
+  if(!imgBlob)return;const f=new File([imgBlob],'hanabi.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'#連鎖花火'});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(imgBlob);a.download='hanabi.png';document.body.appendChild(a);a.click();a.remove();
+};
+window.__hb={get state(){return state},get orbs(){return orbs},get total(){return total}};
+})();
+</script>
+</body>
+</html>
