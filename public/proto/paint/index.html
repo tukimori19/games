@@ -93,9 +93,9 @@ function share(text){$('share').href='https://twitter.com/intent/tweet?text='+en
 function stroked(x,t,X,Y,size,col){x.font='900 '+size+'px "Hiragino Maru Gothic ProN",sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=size*.22;x.strokeStyle='#fff';x.strokeText(t,X,Y);x.fillStyle=col;x.fillText(t,X,Y)}
 
 const N=15,M=40,PX=M,PY=150,PW=FW-M*2,PH=FH-PY-60;  // キャンバスの位置
-const ALL=['#ff5c8a','#e8412f','#ff6b3d','#ffb02e','#ffe066','#b5e550','#5cd65c','#2ad1b0','#3dc1f2','#3d7fd6','#6b5cff','#9a6bff','#ff5cf0','#ff8ac2','#8a5a36','#2b2b3a'];
+const ALL=['#ff5c8a','#e8412f','#ff6b3d','#ffb02e','#ffe066','#b5e550','#5cd65c','#2ad1b0','#3dc1f2','#3d7fd6','#6b5cff','#9a6bff','#ff5cf0','#ff8ac2','#ffffff'];
 // 毎日10色（パステル寄り・ビビッド寄りなどを日替わりで）。どの色も被りにくい順に選ぶ
-const PALS=[ALL.slice(0,13).filter((_,i)=>i!==4).slice(0,10),['#ff5c8a','#ffb02e','#ffe066','#5cd65c','#2ad1b0','#3dc1f2','#3d7fd6','#9a6bff','#ff5cf0','#e8412f'],['#e8412f','#ff6b3d','#ffd23a','#b5e550','#2ad1b0','#3dc1f2','#6b5cff','#ff8ac2','#8a5a36','#2b2b3a']];
+const PALS=[ALL.slice(0,13).filter((_,i)=>i!==4).slice(0,10),['#ff5c8a','#ffb02e','#ffe066','#5cd65c','#2ad1b0','#3dc1f2','#3d7fd6','#9a6bff','#ff5cf0','#e8412f'],['#e8412f','#ff6b3d','#ffd23a','#b5e550','#2ad1b0','#3dc1f2','#6b5cff','#ff8ac2','#ffb02e','#5cd65c']];
 const paint=document.createElement('canvas');paint.width=PW;paint.height=PH;const px=paint.getContext('2d');
 const meas=document.createElement('canvas');meas.width=PW/4;meas.height=PH/4;const mx=meas.getContext('2d',{willReadFrequently:true});
 let mode='daily',state='title',R=Math.random,queue=[],used=0,falls=[],pops=[],cover=0,best=0,biggest=0,palName='';
