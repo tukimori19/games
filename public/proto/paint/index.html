@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="robots" content="noindex">
+<title>ペンキ爆弾アート（試作）| ひまつぶしゲーム広場</title>
+<script src="/kit.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;color:#5a3a26;font-family:"Hiragino Maru Gothic ProN","Yu Gothic",system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+#hud{position:fixed;top:8px;left:0;right:0;display:flex;justify-content:center;gap:8px;pointer-events:none;z-index:2}
+#hud div{background:#fffdf5;border:3px solid #6b4a36;border-radius:12px;padding:2px 10px;text-align:center;min-width:76px}
+#hud small{display:block;font-size:10px;opacity:.7}#hud b{font-size:20px;font-variant-numeric:tabular-nums}
+#time.low b{color:#e8412f}
+#msg{position:fixed;left:0;right:0;top:32%;text-align:center;font-size:36px;font-weight:900;pointer-events:none;z-index:2;color:#ff8a3d;-webkit-text-stroke:3px #fff;paint-order:stroke;opacity:0;transition:opacity .15s}
+#mute{position:fixed;right:10px;bottom:10px;z-index:6;width:42px;height:42px;border-radius:50%;border:3px solid #6b4a36;background:#fffdf5;font-size:17px}
+.ov{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;background:rgba(255,248,236,.96);text-align:center;padding:20px;overflow:auto}
+.hide{display:none!important}
+h1{margin:0;font-size:36px;-webkit-text-stroke:3px #fff;paint-order:stroke;text-shadow:0 4px 0 rgba(107,74,54,.35)}
+.sub{font-size:14px;line-height:1.6}
+.btn{border:3px solid #6b4a36;border-radius:16px;padding:12px 26px;font-size:19px;font-weight:900;color:#fff;box-shadow:0 4px 0 #6b4a36;font-family:inherit;cursor:pointer;min-width:240px}
+.btn.alt{background:#5bb8e8!important;font-size:15px;padding:9px 20px}
+a.sh,a.bmc,button.sv{display:inline-block;border-radius:12px;padding:10px 20px;font-weight:800;text-decoration:none;min-width:220px;font-size:15px;font-family:inherit;border:0;cursor:pointer}
+a.sh{background:#000;color:#fff}a.bmc{background:#ffdd00;color:#3d2314}button.sv{background:#ff7aa2;color:#fff}
+#big{font-size:60px;font-weight:900;line-height:1;-webkit-text-stroke:3px #fff;paint-order:stroke}
+#rstat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}#rstat span{background:#fffdf5;border:2px solid #6b4a36;border-radius:8px;padding:3px 10px;font-size:13px}
+#preview{max-width:220px;width:55vw;border-radius:12px;border:3px solid #6b4a36}
+.links a{color:#e8412f;font-size:13px}
+</style>
+
+<style>html,body{background:#f3ede4}h1{color:#ff5c8a}.btn{background:#ff5c8a}#big{color:#ff5c8a}
+#next{position:fixed;top:66px;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:6px;z-index:2;pointer-events:none;font-size:12px;font-weight:800}
+#next i{display:inline-block;border-radius:50%;border:3px solid #6b4a36}</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud" class="hide"><div><small>のこり</small><b id="bV">15</b></div><div><small>塗れた</small><b id="pV">0%</b></div></div>
+<div id="next" class="hide">つぎ：<i id="nI"></i><span id="nS"></span></div>
+<div id="msg"></div>
+<button id="mute" aria-label="ミュート">🔊</button>
+<div class="ov" id="title">
+  <div class="sub">試作版</div>
+  <h1>ペンキ爆弾アート</h1>
+  <canvas id="tc" width="300" height="180" style="width:220px;height:132px"></canvas>
+  <div class="sub">タップした場所にペンキ爆弾が落ちて<b>ベチャッ！</b><br>15発で、白いキャンバスを何%塗れるかな？<br>重ならないように散らすのがコツ。</div>
+  <button class="btn" id="daily">🎨 今日のキャンバス</button>
+  <button class="btn alt" id="free">練習</button>
+  <div class="sub" id="todayBest"></div>
+  <div class="links"><a href="/">ほかのゲーム</a></div>
+</div>
+<div class="ov hide" id="result">
+  <div class="sub" id="rMode">RESULT</div>
+  <div id="big">0%</div>
+  <div id="rstat"></div>
+  <img id="preview" alt="結果画像">
+  <button class="sv" id="save">🖼 作品を保存</button>
+  <a class="sh" id="share" target="_blank" rel="noopener noreferrer">𝕏 で作品をシェア</a>
+  <button class="btn alt" id="again">もう一度</button>
+  <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
+  <div class="kit"></div>
+</div>
+<script>
+(()=>{
+const MUTEKEY='pb_mute',SAVENAME='paint.png',SAVETAG='#ペンキ爆弾アート';
+// ---- 共通 ----
+const $=id=>document.getElementById(id);
+const FW=600,FH=900;
+const cv=$('c'),cx=cv.getContext('2d');
+let sc=1,ox=0,oy=0,dpr=1;
+function resize(){dpr=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*dpr;cv.height=innerHeight*dpr;sc=Math.min(innerWidth/FW,innerHeight/FH);ox=(innerWidth-FW*sc)/2;oy=(innerHeight-FH*sc)/2}
+addEventListener('resize',resize);resize();
+const today=()=>window.Kit?Kit.today():new Date(Date.now()+9*3600e3).toISOString().slice(0,10);
+function rng(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296}}
+const toField=e=>[(e.clientX-ox)/sc,(e.clientY-oy)/sc];
+let AC=null,muted=false,NB=null;try{muted=localStorage.getItem(MUTEKEY)==='1'}catch(e){}
+$('mute').textContent=muted?'🔇':'🔊';
+function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();if(AC&&!NB){NB=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return AC}
+function tone(f,d,type,v,slide,delay){const a=ac();if(!a||muted)return;const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(v||.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
+function noise(dur,type,f0,f1,v,q,delay){const a=ac();if(!a||muted)return;const t=a.currentTime+(delay||0),n=a.createBufferSource();n.buffer=NB;const f=a.createBiquadFilter();f.type=type;f.Q.value=q||.7;f.frequency.setValueAtTime(f0,t);if(f1)f.frequency.exponentialRampToValueAtTime(f1,t+dur);const g=a.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f).connect(g).connect(a.destination);n.start(t,Math.random());n.stop(t+dur+.05)}
+const fanfare=()=>[523,659,784,1046].forEach((f,i)=>tone(f,.3,'triangle',.13,0,i*.1));
+$('mute').onclick=e=>{muted=!muted;try{localStorage.setItem(MUTEKEY,muted?'1':'0')}catch(_){}$('mute').textContent=muted?'🔇':'🔊';if(window.onMute)onMute();e.stopPropagation()};
+function flash(t,col){const m=$('msg');m.textContent=t;m.style.color=col||'#ff8a3d';m.style.opacity=1;clearTimeout(flash.h);flash.h=setTimeout(()=>m.style.opacity=0,700)}
+function stats(list){$('rstat').replaceChildren(...list.map(s=>{const e=document.createElement('span');e.textContent=s[0]+' '+s[1];return e}))}
+function dailyBest(key,v){let b=0;try{b=+localStorage.getItem(key)||0}catch(e){}if(v>b){try{localStorage.setItem(key,v)}catch(e){}return b?'（今日のベスト更新！）':''}return ''}
+let imgBlob=null;
+function setImage(c){$('preview').src=c.toDataURL('image/jpeg',.85);imgBlob=null;c.toBlob(b=>imgBlob=b,'image/png')}
+$('save').onclick=async()=>{if(!imgBlob)return;const f=new File([imgBlob],SAVENAME,{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:SAVETAG});return}}catch(e){if(e&&e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(imgBlob);a.download=SAVENAME;document.body.appendChild(a);a.click();a.remove()};
+function share(text){$('share').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(text)+'&url='+encodeURIComponent(location.href.split('#')[0])}
+function stroked(x,t,X,Y,size,col){x.font='900 '+size+'px "Hiragino Maru Gothic ProN",sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=size*.22;x.strokeStyle='#fff';x.strokeText(t,X,Y);x.fillStyle=col;x.fillText(t,X,Y)}
+
+const N=15,M=40,PX=M,PY=150,PW=FW-M*2,PH=FH-PY-60;  // キャンバスの位置
+const PALS=[['#ff5c8a','#ffd23a','#3dc1f2','#7dd87d','#9a6bff'],['#ff6b3d','#ffb02e','#2ad1b0','#3d7fd6','#ff5cf0'],['#e8412f','#ffe066','#5bb8e8','#ff8ac2','#5cd65c']];
+const paint=document.createElement('canvas');paint.width=PW;paint.height=PH;const px=paint.getContext('2d');
+const meas=document.createElement('canvas');meas.width=PW/4;meas.height=PH/4;const mx=meas.getContext('2d',{willReadFrequently:true});
+let mode='daily',state='title',R=Math.random,queue=[],used=0,falls=[],pops=[],cover=0,best=0,biggest=0,palName='';
+function makeQueue(r){const pal=PALS[Math.floor(r()*PALS.length)];queue=[];for(let i=0;i<N;i++)queue.push({r:52+r()*58,c:pal[Math.floor(r()*pal.length)],seed:r()*1e9|0})}
+function showNext(){const q=queue[used];if(!q){$('next').classList.add('hide');return}$('next').classList.remove('hide');const s=Math.round(q.r/4);$('nI').style.cssText=`width:${s}px;height:${s}px;background:${q.c}`;$('nS').textContent=q.r>95?'（大）':q.r<68?'（小）':'（中）'}
+function start(m){ac();mode=m;R=m==='daily'?rng(today()+'paint'):Math.random;makeQueue(R);used=0;falls=[];pops=[];cover=0;biggest=0;px.clearRect(0,0,PW,PH);
+  state='play';$('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.remove('hide');$('bV').textContent=N;$('pV').textContent='0%';showNext()}
+$('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);
+cv.addEventListener('pointerdown',e=>{if(state!=='play'||used>=N)return;ac();const[x,y]=toField(e);if(x<PX-20||x>PX+PW+20||y<PY-20||y>PY+PH+20)return;
+  const q=queue[used++];falls.push({x:Math.max(PX,Math.min(PX+PW,x)),y:Math.max(PY,Math.min(PY+PH,y)),t:0,q});$('bV').textContent=N-used;showNext();tone(900,.16,'sine',.06,300)});
+function splat(x,y,q){const r=rng(String(q.seed)),c=px,X=x-PX,Y=y-PY,rad=q.r;c.fillStyle=q.c;
+  // 本体（ふちがギザギザの塊）
+  c.beginPath();const n=36;for(let i=0;i<=n;i++){const a=i/n*Math.PI*2,k=.78+r()*.3+(i%3===0?r()*.18:0);c.lineTo(X+Math.cos(a)*rad*k,Y+Math.sin(a)*rad*k)}c.fill();
+  // 飛び散り
+  for(let i=0;i<14;i++){const a=r()*Math.PI*2,d=rad*(1+r()*.9),s=3+r()*rad*.14;c.beginPath();c.ellipse(X+Math.cos(a)*d,Y+Math.sin(a)*d,s*(1.6+r()),s,a,0,7);c.fill();
+    if(r()<.5){c.beginPath();c.moveTo(X+Math.cos(a)*rad*.8,Y+Math.sin(a)*rad*.8);c.lineTo(X+Math.cos(a)*d,Y+Math.sin(a)*d);c.lineWidth=s*.9;c.strokeStyle=q.c;c.stroke()}}
+  // たれ
+  for(let i=0;i<4;i++){const ax=X+(r()-.5)*rad*1.2,len=20+r()*rad*.8,w=4+r()*8;c.beginPath();c.roundRect(ax-w/2,Y,w,rad*.7+len,w/2);c.fill();c.beginPath();c.arc(ax,Y+rad*.7+len,w*.75,0,7);c.fill()}
+  // つや
+  c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(X-rad*.3,Y-rad*.35,rad*.28,rad*.12,-.5,0,7);c.fill()}
+function measure(){mx.clearRect(0,0,meas.width,meas.height);mx.drawImage(paint,0,0,meas.width,meas.height);const d=mx.getImageData(0,0,meas.width,meas.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>100)n++;return n/(d.length/4)}
+function splatSound(big){noise(.35,'lowpass',1400,180,.5);tone(140,.25,'sine',.45,45);tone(320,.12,'sine',.15,110,.02);if(big)noise(.5,'bandpass',600,300,.2,1,.05)}
+function step(dt){
+  for(const f of falls){f.t+=dt;if(f.t>=.22&&!f.done){f.done=true;splat(f.x,f.y,f.q);splatSound(f.q.r>95);
+    const before=cover;cover=measure();const gain=Math.round((cover-before)*100);biggest=Math.max(biggest,gain);$('pV').textContent=Math.floor(cover*100)+'%';
+    pops.push({x:f.x,y:f.y-f.q.r*.4,t:0,s:'+'+gain+'%',big:gain>=7});if(gain>=8)flash(gain>=10?'すごい！':'ベチャッ！','#ff5c8a');
+    if(used>=N&&falls.every(z=>z.done))setTimeout(finish,900)}}
+  falls=falls.filter(f=>!f.done||f.t<.6);
+  for(const p of pops)p.t+=dt;pops=pops.filter(p=>p.t<1);
+}
+function draw(t){
+  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#f3ede4';cx.fillRect(0,0,innerWidth,innerHeight);
+  cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
+  // イーゼルのキャンバス
+  cx.fillStyle='rgba(107,74,54,.18)';cx.fillRect(PX+8,PY+10,PW,PH);
+  cx.fillStyle='#fffdf7';cx.fillRect(PX,PY,PW,PH);cx.strokeStyle='rgba(107,74,54,.06)';cx.lineWidth=1;for(let x=PX;x<PX+PW;x+=20){cx.beginPath();cx.moveTo(x,PY);cx.lineTo(x,PY+PH);cx.stroke()}
+  cx.save();cx.beginPath();cx.rect(PX,PY,PW,PH);cx.clip();cx.drawImage(paint,PX,PY);cx.restore();
+  cx.strokeStyle='#6b4a36';cx.lineWidth=6;cx.strokeRect(PX,PY,PW,PH);
+  for(const f of falls){if(f.done)continue;const k=f.t/.22;cx.fillStyle='rgba(60,40,30,'+(.15+k*.25)+')';cx.beginPath();cx.ellipse(f.x,f.y,f.q.r*.3*k,f.q.r*.18*k,0,0,7);cx.fill();
+    const s=f.q.r*(.9-k*.6);cx.fillStyle=f.q.c;cx.strokeStyle='#6b4a36';cx.lineWidth=4;cx.beginPath();cx.arc(f.x,f.y-(1-k)*260,s*.4,0,7);cx.fill();cx.stroke();cx.fillStyle='rgba(255,255,255,.6)';cx.beginPath();cx.arc(f.x-s*.12,f.y-(1-k)*260-s*.14,s*.1,0,7);cx.fill()}
+  cx.textAlign='center';cx.lineJoin='round';for(const p of pops){cx.globalAlpha=1-p.t;cx.font='900 '+(p.big?34:26)+'px sans-serif';cx.lineWidth=7;cx.strokeStyle='#fff';const y=p.y-p.t*50;cx.strokeText(p.s,p.x,y);cx.fillStyle='#6b4a36';cx.fillText(p.s,p.x,y)}cx.globalAlpha=1;
+}
+let last=performance.now();const tc=$('tc').getContext('2d');let tcT=0;const tr=rng('title');
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw(t/1000);
+  if(state==='title'){tcT+=dt;if(tcT>.5){tcT=0;const cols=PALS[0];tc.fillStyle=cols[Math.floor(tr()*5)];const x=tr()*300,y=tr()*180,r=18+tr()*30;tc.beginPath();for(let i=0;i<=24;i++){const a=i/24*6.283,k=.75+tr()*.35;tc.lineTo(x+Math.cos(a)*r*k,y+Math.sin(a)*r*k)}tc.fill();for(let i=0;i<6;i++){const a=tr()*6.283,d=r*(1.1+tr()*.7);tc.beginPath();tc.arc(x+Math.cos(a)*d,y+Math.sin(a)*d,2+tr()*4,0,7);tc.fill()}}}
+  requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+const bestKey=()=>'pb_best_'+today();
+(()=>{let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: '+b+'%'})();
+function finish(){if(state!=='play')return;state='over';fanfare();const P=Math.round(cover*100);$('hud').classList.add('hide');$('next').classList.add('hide');
+  const nb=mode==='daily'?dailyBest(bestKey(),P):'';
+  $('big').textContent=P+'%';$('rMode').textContent=(mode==='daily'?'今日のキャンバス '+today().slice(5).replace('-','/'):'練習')+' '+nb;
+  stats([['塗れた',P+'%'],['いちばん広がった1発','+'+biggest+'%']]);
+  const txt='ペンキ爆弾アートで '+P+'% 塗れた！（15発）#ペンキ爆弾アート';
+  const st=window.Kit?Kit.result({game:'paint',el:$('result'),ratio:(P-45)/50,score:mode==='daily'?P:null,fmt:v=>v+'%',text:txt}):txt;
+  share(st);makeImage(P);$('result').classList.remove('hide')}
+function makeImage(P){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  x.fillStyle='#f3ede4';x.fillRect(0,0,W,H);stroked(x,'ペンキ爆弾アート',W/2,100,70,'#ff5c8a');
+  x.font='bold 30px sans-serif';x.fillStyle='#6b4a36';x.textAlign='center';x.fillText(mode==='daily'?today().replace(/-/g,'/')+' のキャンバス':'練習',W/2,148);
+  const s=Math.min(900/PW,1000/PH),w=PW*s,h=PH*s,X=(W-w)/2,Y=180;
+  x.fillStyle='#8a5a36';x.fillRect(X-26,Y-26,w+52,h+52);x.fillStyle='#b98557';x.fillRect(X-16,Y-16,w+32,h+32);
+  x.fillStyle='#fffdf7';x.fillRect(X,Y,w,h);x.drawImage(paint,X,Y,w,h);
+  stroked(x,P+'%',W/2,H-60,90,'#ff5c8a');x.font='bold 24px sans-serif';x.fillStyle='rgba(107,74,54,.8)';x.fillText('15発のペンキ爆弾  games.tukimori19.workers.dev',W/2,H-16);
+  setImage(c)}
+window.__pb={get state(){return state},get used(){return used},toScreen:(x,y)=>[ox+x*sc,oy+y*sc]};
+})();
+</script>
+</body>
+</html>
