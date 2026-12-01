@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
-<title>ペンキ爆弾アート（試作）| ひまつぶしゲーム広場</title>
+<title>ペンキ爆弾アート | ひまつぶしゲーム広場</title>
+<meta name="description" content="タップした場所にペンキ爆弾が落ちてベチャッ！ 15発で白いキャンバスを何%塗れる？ 仕上がった作品は画像で保存できます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="ペンキ爆弾アート｜ベチャッと塗って作品づくり">
+<meta property="og:description" content="タップした場所にペンキ爆弾が落ちてベチャッ！ 15発で白いキャンバスを何%塗れる？ 仕上がった作品は画像で保存できます。">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/paint/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/paint/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ペンキ爆弾アート｜ベチャッと塗って作品づくり">
+<meta name="twitter:description" content="タップした場所にペンキ爆弾が落ちてベチャッ！ 15発で白いキャンバスを何%塗れる？ 仕上がった作品は画像で保存できます。">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/paint/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <script src="/kit.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -41,7 +55,6 @@ a.sh{background:#000;color:#fff}a.bmc{background:#ffdd00;color:#3d2314}button.sv
 <div id="msg"></div>
 <button id="mute" aria-label="ミュート">🔊</button>
 <div class="ov" id="title">
-  <div class="sub">試作版</div>
   <h1>ペンキ爆弾アート</h1>
   <canvas id="tc" width="300" height="180" style="width:220px;height:132px"></canvas>
   <div class="sub">タップした場所にペンキ爆弾が落ちて<b>ベチャッ！</b><br>15発で、白いキャンバスを何%塗れるかな？<br>重ならないように散らすのがコツ。</div>
@@ -101,7 +114,7 @@ const meas=document.createElement('canvas');meas.width=PW/4;meas.height=PH/4;con
 let mode='daily',state='title',R=Math.random,queue=[],used=0,falls=[],pops=[],cover=0,best=0,biggest=0,palName='';
 function makeQueue(r){const pal=PALS[Math.floor(r()*PALS.length)];queue=[];let prev=-1;for(let i=0;i<N;i++){let k;do{k=Math.floor(r()*pal.length)}while(k===prev);prev=k;queue.push({r:52+r()*58,c:pal[k],seed:r()*1e9|0})}}
 function showNext(){const q=queue[used];if(!q){$('next').classList.add('hide');return}$('next').classList.remove('hide');const s=Math.round(q.r/4);$('nI').style.cssText=`width:${s}px;height:${s}px;background:${q.c}`;$('nS').textContent=q.r>95?'（大）':q.r<68?'（小）':'（中）'}
-function start(m){ac();mode=m;R=m==='daily'?rng(today()+'paint'):Math.random;makeQueue(R);used=0;falls=[];pops=[];cover=0;biggest=0;px.clearRect(0,0,PW,PH);
+function start(m){ac();window.track&&window.track('play');mode=m;R=m==='daily'?rng(today()+'paint'):Math.random;makeQueue(R);used=0;falls=[];pops=[];cover=0;biggest=0;px.clearRect(0,0,PW,PH);
   state='play';$('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.remove('hide');$('bV').textContent=N;$('pV').textContent='0%';showNext()}
 $('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);
 cv.addEventListener('pointerdown',e=>{if(state!=='play'||used>=N)return;ac();const[x,y]=toField(e);if(x<PX-20||x>PX+PW+20||y<PY-20||y>PY+PH+20)return;
@@ -147,7 +160,7 @@ function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;step(dt);draw(t/100
 requestAnimationFrame(loop);
 const bestKey=()=>'pb_best_'+today();
 (()=>{let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: '+b+'%'})();
-function finish(){if(state!=='play')return;state='over';fanfare();const P=Math.round(cover*100);$('hud').classList.add('hide');$('next').classList.add('hide');
+function finish(){if(state!=='play')return;state='over';fanfare();const P=Math.round(cover*100);window.track&&window.track('score',P);$('hud').classList.add('hide');$('next').classList.add('hide');
   const nb=mode==='daily'?dailyBest(bestKey(),P):'';
   $('big').textContent=P+'%';$('rMode').textContent=(mode==='daily'?'今日のキャンバス '+today().slice(5).replace('-','/'):'練習')+' '+nb;
   stats([['塗れた',P+'%'],['いちばん広がった1発','+'+biggest+'%']]);
