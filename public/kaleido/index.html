@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
-<title>光の万華鏡（試作）| ひまつぶしゲーム広場</title>
+<title>光の万華鏡 | ひまつぶしゲーム広場</title>
+<meta name="description" content="指でなぞった光が鏡うつしで万華鏡になる！ どこをなぞっても必ずきれいな模様に。完成すると模様がくるくる回ります。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="光の万華鏡｜なぞるだけで光の模様">
+<meta property="og:description" content="指でなぞった光が鏡うつしで万華鏡になる！ どこをなぞっても必ずきれいな模様に。完成すると模様がくるくる回ります。">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/kaleido/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/kaleido/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="光の万華鏡｜なぞるだけで光の模様">
+<meta name="twitter:description" content="指でなぞった光が鏡うつしで万華鏡になる！ どこをなぞっても必ずきれいな模様に。完成すると模様がくるくる回ります。">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/kaleido/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <script src="/kit.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -55,7 +69,6 @@ h1{-webkit-text-stroke:0!important;text-shadow:0 0 18px currentColor!important}
 <div id="msg"></div>
 <button id="mute" aria-label="ミュート">🔊</button>
 <div class="ov" id="title">
-  <div class="sub">試作版</div>
   <h1>光の万華鏡</h1>
   <canvas id="tc" width="200" height="200" style="width:150px;height:150px"></canvas>
   <div class="sub">指でなぞった光が、<b>鏡うつしで万華鏡</b>になる！<br>どこをなぞっても必ずきれいな模様に。<br>15秒で、円をどれだけ光で満たせるかな？</div>
@@ -68,8 +81,10 @@ h1{-webkit-text-stroke:0!important;text-shadow:0 0 18px currentColor!important}
   <div class="sub" id="rMode">RESULT</div>
   <div id="big">0%</div>
   <div id="rstat"></div>
-  <img id="preview" alt="結果画像">
-  <button class="sv" id="save">🖼 作品を保存</button>
+  <img id="preview" alt="結果画像" class="hide">
+  <canvas id="spin" width="720" height="720" style="width:min(64vw,260px);height:min(64vw,260px)"></canvas>
+  <button class="sv" id="save">🖼 作品を保存（画像）</button>
+  <button class="sv" id="rec" style="background:#9a6bff">🎬 回る動画を保存</button>
   <a class="sh" id="share" target="_blank" rel="noopener noreferrer">𝕏 で作品をシェア</a>
   <button class="btn alt" id="again">もう一度</button>
   <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
@@ -111,7 +126,7 @@ const art=document.createElement('canvas');art.width=FW;art.height=FH;const ax=a
 const meas=document.createElement('canvas');meas.width=114;meas.height=114;const mx=meas.getContext('2d',{willReadFrequently:true});
 const THEMES=[['さくら',330,40],['オーロラ',120,90],['ゆうやけ',10,45],['うみ',185,50],['ぶどう',270,50],['にじ',0,360]];
 let mode='daily',state='title',theme=THEMES[5],hue=0,tLeft=TIME,started=false,last=null,dist=0,noteAcc=0,cover=0,sparks=[],rot=0;
-function start(m){ac();mode=m;theme=m==='daily'?THEMES[Math.floor(rng(today()+'kal')()*THEMES.length)]:THEMES[5];hue=0;tLeft=TIME;started=false;last=null;dist=0;cover=0;sparks=[];ax.clearRect(0,0,FW,FH);
+function start(m){ac();window.track&&window.track('play');mode=m;theme=m==='daily'?THEMES[Math.floor(rng(today()+'kal')()*THEMES.length)]:THEMES[5];hue=0;tLeft=TIME;started=false;last=null;dist=0;cover=0;sparks=[];ax.clearRect(0,0,FW,FH);
   state='play';$('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.remove('hide');$('hint').classList.remove('hide');$('tV').textContent=TIME;$('pV').textContent='0%';
   flash('今日の色：'+theme[0],'#ffe45c')}
 $('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);
@@ -134,7 +149,8 @@ const up=()=>{last=null};cv.addEventListener('pointerup',up);cv.addEventListener
 function measure(){mx.clearRect(0,0,114,114);mx.drawImage(art,CX-RAD,CY-RAD,RAD*2,RAD*2,0,0,114,114);const d=mx.getImageData(0,0,114,114).data;let n=0,tot=0;
   for(let y=0;y<114;y++)for(let x=0;x<114;x++){const dx=x-57,dy=y-57;if(dx*dx+dy*dy>57*57)continue;tot++;const i=(y*114+x)*4;if(d[i]+d[i+1]+d[i+2]>120)n++}return n/tot}
 let mt=0;
-function step(dt){rot+=dt*.06;
+let showT=0;
+function step(dt){rot+=dt*(state==='end'?.9*Math.max(.15,1-showT/3.2):.18);if(state==='end'){showT+=dt;if(showT>3.2&&!step.shown){step.shown=true;showResult()}}
   if(state==='play'&&started){tLeft-=dt;$('tV').textContent=Math.ceil(Math.max(0,tLeft));$('time').classList.toggle('low',tLeft<=4);mt+=dt;if(mt>.3){mt=0;cover=measure();$('pV').textContent=Math.round(cover*100)+'%'}if(tLeft<=0)finish()}
   for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.l+=dt}sparks=sparks.filter(s=>s.l<.6)}
 function frame(c){c.save();c.globalCompositeOperation='lighter';const g=c.createRadialGradient(CX,CY,RAD*.9,CX,CY,RAD*1.08);g.addColorStop(0,'rgba(160,120,255,0)');g.addColorStop(.5,'rgba(160,120,255,.35)');g.addColorStop(1,'rgba(160,120,255,0)');c.fillStyle=g;c.beginPath();c.arc(CX,CY,RAD*1.1,0,7);c.fill();c.restore();
@@ -145,23 +161,44 @@ function draw(t){
   cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
   frame(cx);
   // 描いている最中は回さない。描き終えたらゆっくり回る
-  const r=state==='over'||state==='end'?rot:0;cx.save();cx.translate(CX,CY);cx.rotate(r);cx.translate(-CX,-CY);cx.drawImage(art,0,0);cx.restore();
+  const r=state==='over'||state==='end'?rot:0,z=state==='end'?1+.08*Math.sin(Math.min(1,showT/1.2)*Math.PI/2):1;
+  cx.save();cx.translate(CX,CY);cx.rotate(r);cx.scale(z,z);cx.translate(-CX,-CY);cx.drawImage(art,0,0);cx.restore();
+  if(state==='end'){const k=Math.min(1,showT/.6);cx.globalCompositeOperation='lighter';const g=cx.createRadialGradient(CX,CY,RAD*.2,CX,CY,RAD*1.25);g.addColorStop(0,'rgba(255,255,255,0)');g.addColorStop(.8,`rgba(200,160,255,${.25*k*(1+Math.sin(t*6))/2})`);g.addColorStop(1,'rgba(200,160,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(CX,CY,RAD*1.25,0,7);cx.fill();
+    for(let i=0;i<24;i++){const a=i/24*6.283+t*.8,rr=RAD*(1.05+.08*Math.sin(t*3+i));cx.fillStyle=col(.9);cx.beginPath();cx.arc(CX+Math.cos(a)*rr,CY+Math.sin(a)*rr,2.5+1.5*Math.sin(t*5+i),0,7);cx.fill()}
+    cx.globalCompositeOperation='source-over';cx.globalAlpha=Math.min(1,showT/.5);cx.textAlign='center';cx.font='900 54px sans-serif';cx.shadowColor='#ff7af5';cx.shadowBlur=24;cx.fillStyle='#fff';cx.fillText('完成！',CX,CY-RAD-40);cx.shadowBlur=0;cx.globalAlpha=1}
   cx.globalCompositeOperation='lighter';for(const s of sparks){cx.globalAlpha=1-s.l/.6;cx.fillStyle=s.c;cx.beginPath();cx.arc(s.x,s.y,2.5,0,7);cx.fill()}cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
 let lt=performance.now();const tc=$('tc').getContext('2d');
-function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;step(dt);draw(t/1000);
+function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;step(dt);draw(t/1000);drawSpin(dt);
   if(state==='title'){const s=t/1000;tc.fillStyle='rgba(5,6,26,.08)';tc.fillRect(0,0,200,200);tc.globalCompositeOperation='lighter';tc.lineCap='round';
     for(let k=0;k<12;k++){const th=k*Math.PI/6+(k%2?-1:1)*Math.sin(s)*.5,r=60+Math.sin(s*1.7+k)*30;tc.strokeStyle=`hsla(${(s*60+k*30)%360},100%,65%,.6)`;tc.lineWidth=3;tc.beginPath();tc.moveTo(100,100);tc.lineTo(100+Math.cos(th)*r,100+Math.sin(th)*r);tc.stroke()}tc.globalCompositeOperation='source-over'}
   requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 const bestKey=()=>'kl_best_'+today();
 (()=>{let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: '+b+'%'})();
-function finish(){state='end';last=null;cover=measure();fanfare();const P=Math.round(cover*100);$('hud').classList.add('hide');
-  setTimeout(()=>{state='over';const nb=mode==='daily'?dailyBest(bestKey(),P):'';
+function finish(){state='end';last=null;showT=0;step.shown=false;cover=measure();fanfare();$('hud').classList.add('hide');$('hint').classList.add('hide');
+  [0,4,7,12,16].forEach((n,k)=>tone(523*Math.pow(2,n/12),1.4,'sine',.06,0,.5+k*.12))}
+function showResult(){const P=Math.round(cover*100);state='over';
+    const nb=mode==='daily'?dailyBest(bestKey(),P):'';
     $('big').textContent=P+'%';$('rMode').textContent=(mode==='daily'?'今日の色「'+theme[0]+'」 '+today().slice(5).replace('-','/'):'自由な色')+' '+nb;
     stats([['ひかりで満たした',P+'%'],['なぞった長さ',Math.round(dist/10)+'cm']]);
     const txt='光の万華鏡で、円の'+P+'%を光で満たした！（今日の色：'+theme[0]+'）#光の万華鏡';
     const st=window.Kit?Kit.result({game:'kaleido',el:$('result'),ratio:P/70,score:mode==='daily'?P:null,fmt:v=>v+'%',text:txt}):txt;
-    share(st);makeImage(P);$('result').classList.remove('hide')},1200)}
+    share(st);makeImage(P);$('result').classList.remove('hide');window.track&&window.track('score',P)}
+// 結果画面の回る万華鏡（12回対称なので30度回ると元の形に戻る＝きれいにループ）
+const spin=$('spin'),spx=spin.getContext('2d');let spinA=0;
+function drawSpin(dt){if(state!=='over')return;spinA+=dt*(Math.PI/6)/3;const S=720,k=S/(RAD*2.3);spx.fillStyle='#05061a';spx.fillRect(0,0,S,S);
+  spx.save();spx.translate(S/2,S/2);spx.scale(k,k);spx.translate(-CX,-CY);frame(spx);spx.translate(CX,CY);spx.rotate(spinA);spx.translate(-CX,-CY);spx.globalCompositeOperation='lighter';spx.drawImage(art,0,0);spx.restore();spx.globalCompositeOperation='source-over';
+  if(recording){spx.textAlign='center';spx.font='900 44px sans-serif';spx.fillStyle='rgba(255,255,255,.85)';spx.fillText('光の万華鏡',S/2,58);spx.font='bold 22px sans-serif';spx.fillStyle='rgba(255,255,255,.6)';spx.fillText('games.tukimori19.workers.dev',S/2,S-22)}}
+// 回る動画（6秒）を保存
+let recording=false;
+function pickMime(){if(!window.MediaRecorder)return null;for(const m of ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'])if(MediaRecorder.isTypeSupported(m))return m;return null}
+if(!pickMime()||!spin.captureStream)$('rec').classList.add('hide');
+$('rec').onclick=()=>{if(recording)return;const mime=pickMime();if(!mime)return;recording=true;const b=$('rec');b.textContent='🎬 録画中…（6秒）';
+  const chunks=[],mr=new MediaRecorder(spin.captureStream(30),{mimeType:mime,videoBitsPerSecond:4e6});mr.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+  mr.onstop=async()=>{recording=false;b.textContent='🎬 回る動画を保存';const ext=mime.includes('mp4')?'mp4':'webm',blob=new Blob(chunks,{type:mime.split(';')[0]}),f=new File([blob],'mangekyo.'+ext,{type:blob.type});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:'#光の万華鏡'});return}}catch(e){if(e&&e.name==='AbortError')return}
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
+  mr.start();setTimeout(()=>mr.stop(),6000)};
 function makeImage(P){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.fillStyle='#05061a';x.fillRect(0,0,W,H);const s=1.6;x.save();x.translate(W/2,H/2+10);x.scale(s,s);x.translate(-CX,-CY);frame(x);x.globalCompositeOperation='lighter';x.drawImage(art,0,0);x.restore();
   x.textAlign='center';x.font='900 72px sans-serif';x.shadowColor='#ff7af5';x.shadowBlur=24;x.fillStyle='#ffd6fa';x.fillText('光の万華鏡',W/2,110);x.shadowBlur=0;
