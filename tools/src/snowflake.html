@@ -24,7 +24,7 @@ html,body{background:#0a1433}
 <div id="hud" class="hide"><div id="time"><small>のこり</small><b id="tV">20</b></div><div><small>切った</small><b id="nV">0</b></div></div>
 <div id="hint" class="hide">折った紙を指でなぞって切ろう<br>（タップで丸い穴）</div>
 <button id="done" class="fb hide">❄ 広げる！</button>
-<button id="undo" class="fb hide" aria-label="ひとつ戻す">↩</button>
+<button id="undo" class="fb hide" aria-label="ひとつ戻す" style="width:auto;padding:0 14px;font-size:14px">↩ 戻す</button>
 <button id="back" class="fb hide" style="left:50%;bottom:20px;transform:translateX(-50%);padding:9px 24px;font-size:15px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)">結果にもどる</button>
 <div id="msg"></div>
 <button id="mute" aria-label="ミュート">🔊</button>
@@ -79,7 +79,7 @@ let mode='daily',state='title',paper=PAPERS[0],tLeft=TIME,started=false,last=nul
 function start(m){ac();mode=m;const r=rng(today()+'sf');paper=m==='daily'?PAPERS[Math.floor(r()*PAPERS.length)]:PAPERS[pick>=0&&pick<PAPERS.length?pick:Math.floor(Math.random()*PAPERS.length)];
   resetPaper(wx,paper[1]);tLeft=TIME;started=false;last=null;cuts=0;cutLen=0;undo=[];scraps=[];result=null;state='play';
   $('title').classList.add('hide');$('result').classList.add('hide');$('back').classList.add('hide');$('hud').classList.remove('hide');$('hint').classList.remove('hide');$('undo').classList.remove('hide');$('done').classList.add('hide');
-  $('tV').textContent=TIME;$('nV').textContent=0;flash((m==='daily'?'今日の紙：':'')+paper[0],'#ffe45c')}
+  $('tV').textContent=TIME;$('nV').textContent=0;updUndo();flash((m==='daily'?'今日の紙：':'')+paper[0],'#ffe45c')}
 $('watch').onclick=()=>{$('result').classList.add('hide');$('back').classList.remove('hide')};
 $('back').onclick=e=>{e.stopPropagation();$('back').classList.add('hide');$('result').classList.remove('hide')};
 $('daily').onclick=()=>start('daily');
@@ -91,8 +91,9 @@ const inWedge=p=>{const r=Math.hypot(p[0],p[1]),a=Math.atan2(p[0],-p[1]);return 
 function hasPaper(p){const x=Math.round(p[0]*MR+MAX*MR),y=Math.round(p[1]*MR+MAY*MR);if(x<0||y<0||x>=MW*MR||y>=MH*MR)return false;return wx.getImageData(x,y,1,1).data[3]>40}
 function snip(){noise(.05,'highpass',2600,0,.13);tone(1800+Math.random()*600,.03,'square',.02)}
 function addScrap(p){const f=[AX+p[0]*DS,AY+p[1]*DS];for(let i=0;i<2;i++)scraps.push({x:f[0],y:f[1],vx:(Math.random()-.5)*160,vy:-Math.random()*120,a:Math.random()*6,va:(Math.random()-.5)*12,s:3+Math.random()*4,l:0})}
-function pushUndo(){const c=mk(wm.width,wm.height);c.getContext('2d').drawImage(wm,0,0);undo.push(c);if(undo.length>12)undo.shift()}
-$('undo').onclick=e=>{e.stopPropagation();if(state!=='play'||!undo.length)return;const c=undo.pop();wx.save();wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wm.width,wm.height);wx.drawImage(c,0,0);wx.restore();cuts=Math.max(0,cuts-1);$('nV').textContent=cuts;tone(500,.08,'sine',.08)};
+function updUndo(){$('undo').style.opacity=undo.length?1:.35}
+function pushUndo(){const c=mk(wm.width,wm.height);c.getContext('2d').drawImage(wm,0,0);undo.push(c);if(undo.length>12)undo.shift();updUndo()}
+$('undo').onclick=e=>{e.stopPropagation();if(state!=='play')return;if(!undo.length){flash('まだ切っていないよ','#bfe9ff');return}const c=undo.pop();updUndo();wx.save();wx.setTransform(1,0,0,1,0,0);wx.clearRect(0,0,wm.width,wm.height);wx.drawImage(c,0,0);wx.restore();cuts=Math.max(0,cuts-1);$('nV').textContent=cuts;tone(500,.08,'sine',.08)};
 cv.addEventListener('pointerdown',e=>{if(state!=='play')return;ac();cv.setPointerCapture(e.pointerId);
   if(!started){started=true;$('hint').classList.add('hide');$('done').classList.remove('hide');window.track&&window.track('play')}
   pushUndo();last=local(e);moved=0;snipAcc=0});
