@@ -88,6 +88,12 @@
 - プロフィールのリンク欄にゲーム広場とLINEスタンプの2つを登録済み
 - リールは 1080×1920：PIL でタイトル入りの背景を作り、ffmpeg で動画を重ねる。投稿文には「プロフィールのリンクから遊べます」（投稿内のURLは押せない）
 
+## もちっこLINEスタンプ
+- キャラ設定書（Design）: https://claude.ai/artifact/NNGjbPVPCbYoGgJeDVA9NS ／ 第2弾言葉リスト（Doc）: https://claude.ai/artifact/HNec5qbcV8k11Tes8P8gu1
+- 設定：のんびり屋でもちもち、好きなものはもちもちしたもの、兄弟にもちきなこ・もちいそべ
+- `tools/stickers/`：スタンプ生成（sticker.html＝mochi_draw.js＋小物、render.py の S にセリフ・顔・小物を並べる → Playwright で 2x 描画 → 余白10pxで 370×320 に縮小、main 240×240・tab 96×74）。フォントは M PLUS Rounded 1c 900（npm @fontsource）。mochi_draw.js は tools/src からコピーして同じフォルダに置く
+- 第2弾「敬語・お仕事」24個を作成（2026-12-03）。シリーズ計画：第3弾 感情・リアクション／第4弾 友人・家族／第5弾 季節・イベント
+
 ## 分かっていること（アクセス）
 - 最初は訪問者ほぼ自分だけ → noteを出した翌日に1日7人。流入元に note.com・t.co
 - ハブに来ても遊ばずに帰る人がいた → ハブにサムネを付けた
