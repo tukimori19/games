@@ -23,6 +23,7 @@ html,body{background:#0a1433}
 <div id="hint" class="hide">折った紙を指でなぞって切ろう<br>（タップで丸い穴）</div>
 <button id="done" class="fb hide">❄ 広げる！</button>
 <button id="undo" class="fb hide" aria-label="ひとつ戻す">↩</button>
+<button id="back" class="fb hide" style="left:50%;bottom:20px;transform:translateX(-50%);padding:9px 24px;font-size:15px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)">結果にもどる</button>
 <div id="msg"></div>
 <button id="mute" aria-label="ミュート">🔊</button>
 <div class="ov" id="title">
@@ -43,6 +44,7 @@ html,body{background:#0a1433}
   <img id="preview" alt="結果画像">
   <button class="sv" id="save">🖼 結晶を保存（画像）</button>
   <a class="sh" id="share" target="_blank" rel="noopener noreferrer">𝕏 で結晶をシェア</a>
+  <button class="sv" id="watch" style="background:#4a8dff">❄ 雪をながめる</button>
   <button class="btn alt" id="again">もう一度</button>
   <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
   <div class="kit"></div>
@@ -69,8 +71,10 @@ function flake(c,src,S,rad){c.clearRect(0,0,S,S);const f=rad/R;for(let k=0;k<12;
 let mode='daily',state='title',paper=PAPERS[0],tLeft=TIME,started=false,last=null,moved=0,cuts=0,cutLen=0,snipAcc=0,undo=[],scraps=[],u=0,rot=0,result=null,score=0;
 function start(m){ac();mode=m;const r=rng(today()+'sf');paper=m==='daily'?PAPERS[Math.floor(r()*PAPERS.length)]:PAPERS[Math.floor(Math.random()*PAPERS.length)];
   resetPaper(wx,paper[1]);tLeft=TIME;started=false;last=null;cuts=0;cutLen=0;undo=[];scraps=[];result=null;state='play';
-  $('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.remove('hide');$('hint').classList.remove('hide');$('undo').classList.remove('hide');$('done').classList.add('hide');
+  $('title').classList.add('hide');$('result').classList.add('hide');$('back').classList.add('hide');$('hud').classList.remove('hide');$('hint').classList.remove('hide');$('undo').classList.remove('hide');$('done').classList.add('hide');
   $('tV').textContent=TIME;$('nV').textContent=0;flash((m==='daily'?'今日の紙：':'')+paper[0],'#ffe45c')}
+$('watch').onclick=()=>{$('result').classList.add('hide');$('back').classList.remove('hide')};
+$('back').onclick=e=>{e.stopPropagation();$('back').classList.add('hide');$('result').classList.remove('hide')};
 $('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);
 const local=e=>{const f=toField(e);return[(f[0]-AX)/DS,(f[1]-AY)/DS]};
 const inWedge=p=>{const r=Math.hypot(p[0],p[1]),a=Math.atan2(p[0],-p[1]);return r<R&&Math.abs(a)<H+.02};
@@ -113,9 +117,9 @@ function bloom(){result=analyze();score=result.score;if(result.A)keepLast();fanf
 
 // 最後に作った結晶：小さくなって上から降ってくる（次に開いたときのタイトルでも）
 let lastImg=null,falls=[];
-function spawnFalls(n,already){falls=[];for(let i=0;i<n;i++)falls.push({x:Math.random(),y:already?Math.random()*1.1-.1:-.1-Math.random()*1.2,s:22+Math.random()*46,v:.05+Math.random()*.07,a:Math.random()*6,va:(Math.random()-.5)*1.2,w:Math.random()*6,o:.55+Math.random()*.4})}
+function spawnFalls(n,already){falls=[];for(let i=0;i<n;i++)falls.push({x:Math.random(),y:already?Math.random()*1.1-.1:-.08-Math.random()*.9,s:22+Math.random()*46,v:.06+Math.random()*.08,a:Math.random()*6,va:(Math.random()-.5)*1.2,w:Math.random()*6,o:.55+Math.random()*.4})}
 function keepLast(){const c=mk(160,160);c.getContext('2d').drawImage(K,0,0,160,160);lastImg=c;try{localStorage.setItem('sf_last',c.toDataURL('image/png'))}catch(e){}}
-try{const d=localStorage.getItem('sf_last');if(d){const im=new Image();im.onload=()=>{lastImg=im;if(state==='title')spawnFalls(14,true)};im.src=d}}catch(e){}
+try{const d=localStorage.getItem('sf_last');if(d){const im=new Image();im.onload=()=>{lastImg=im;if(state==='title')spawnFalls(22,true)};im.src=d}}catch(e){}
 // 背景の雪
 const snow=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),r:.6+Math.random()*2.2,v:.02+Math.random()*.05,w:Math.random()*6}));
 function step(dt){
@@ -165,7 +169,7 @@ function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;step(dt);draw(t/1000);
 requestAnimationFrame(loop);
 const bestKey=()=>'sf_best_'+today();
 (()=>{let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: 繊細さ '+b})();
-function showResult(){const S=score;if(lastImg&&result.A)spawnFalls(18,false);
+function showResult(){const S=score;if(lastImg&&result.A)spawnFalls(30,false);
   const nb=mode==='daily'?dailyBest(bestKey(),S):'';
   $('big').textContent=S;$('rMode').textContent=(mode==='daily'?today().slice(5).replace('-','/')+' 今日の紙「'+paper[0]+'」':'練習（'+paper[0]+'）')+' '+nb;
   stats([['切った回数',cuts+'回'],['ハサミの長さ',Math.round(cutLen/10)+'cm'],['落ちたかけら',result.fall?'あり':'なし']]);
