@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
-<title>雪の結晶カット（試作）| ひまつぶしゲーム広場</title>
+<title>雪の結晶カット | ひまつぶしゲーム広場</title>
+<meta name="description" content="折りたたんだ紙をハサミで切って、広げると世界にひとつの雪の結晶に！ 細かく切るほど繊細さアップ。できた結晶は雪になって降ってきます。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="雪の結晶カット｜切って広げて雪の結晶">
+<meta property="og:description" content="折りたたんだ紙をハサミで切って、広げると世界にひとつの雪の結晶に！ 細かく切るほど繊細さアップ。できた結晶は雪になって降ってきます。">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/snowflake/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/snowflake/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="雪の結晶カット｜切って広げて雪の結晶">
+<meta name="twitter:description" content="折りたたんだ紙をハサミで切って、広げると世界にひとつの雪の結晶に！ 細かく切るほど繊細さアップ。できた結晶は雪になって降ってきます。">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/snowflake/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <script src="/kit.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -66,7 +80,6 @@ html,body{background:#0a1433}
 <div id="msg"></div>
 <button id="mute" aria-label="ミュート">🔊</button>
 <div class="ov" id="title">
-  <div class="sub">試作版</div>
   <h1>雪の結晶カット</h1>
   <canvas id="tc" width="320" height="320" style="width:170px;height:170px"></canvas>
   <div class="sub">折りたたんだ紙をハサミで切って、<br>広げると<b>世界にひとつの雪の結晶</b>に！<br>細かく切るほど「繊細さ」が上がるよ。<br>ただし切り離しすぎるとバラバラに…</div>
@@ -124,7 +137,7 @@ function share(text){$('share').href='https://twitter.com/intent/tweet?text='+en
 function stroked(x,t,X,Y,size,col){x.font='900 '+size+'px "Hiragino Maru Gothic ProN",sans-serif';x.textAlign='center';x.lineJoin='round';x.lineWidth=size*.22;x.strokeStyle='#fff';x.strokeText(t,X,Y);x.fillStyle=col;x.fillText(t,X,Y)}
 
 const TIME=20,R=520,H=Math.PI/12,MR=2,MW=300,MH=540,MAX=150,MAY=530; // くさび形（1/12）の紙。頂点＝中心
-const AX=300,AY=835,DS=1.2;        // 切る画面でのくさびの位置と倍率
+const AX=300,AY=805,DS=1.17;        // 切る画面でのくさびの位置と倍率
 const CX=300,CY=440,FR=275;        // 広げた結晶の中心と半径
 const CW=13,PR=11;                  // ハサミの幅・穴の半径（紙の単位）
 const PAPERS=[['しろ','#ffffff'],['みずいろ','#bfe9ff'],['さくら','#ffd1e6'],['きんいろ','#ffe08a'],['ミント','#c4f5da'],['ラベンダー','#dccfff'],['ゆきあお','#9fc8ff']];
@@ -259,7 +272,7 @@ function makeImage(S){const W=1080,Hh=1350,c=mk(W,Hh),x=c.getContext('2d');
   x.font='bold 30px sans-serif';x.fillStyle='rgba(255,255,255,.75)';x.fillText(mode==='daily'?today().replace(/-/g,'/')+' 今日の紙「'+paper[0]+'」':'練習（'+paper[0]+'）',W/2,162);
   x.font='900 84px sans-serif';x.shadowColor='#4a8dff';x.shadowBlur=26;x.fillStyle='#fff';x.fillText('繊細さ '+S,W/2,Hh-86);x.shadowBlur=0;
   x.font='bold 24px sans-serif';x.fillStyle='rgba(255,255,255,.7)';x.fillText('games.tukimori19.workers.dev',W/2,Hh-30);setImage(c)}
-window.__sf={get state(){return state},get score(){return score},get result(){return result},toScreen:(lx,ly)=>[ox+(AX+lx*DS)*sc,oy+(AY+ly*DS)*sc]};
+window.__sf={get state(){return state},get score(){return score},get result(){return result},flake:()=>K.toDataURL('image/png'),toScreen:(lx,ly)=>[ox+(AX+lx*DS)*sc,oy+(AY+ly*DS)*sc]};
 })();
 </script>
 </body>

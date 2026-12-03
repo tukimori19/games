@@ -11,7 +11,8 @@
     { id: 'hanabi', name: '連鎖花火', icon: '🎆', tag: '1タップで夜空を満開に' },
     { id: 'mochitower', name: 'もちもちタワー', icon: '🍡', tag: 'もちっこを30秒で積み上げろ' },
     { id: 'paint', name: 'ペンキ爆弾アート', icon: '🎨', tag: 'ベチャッと塗って作品づくり' },
-    { id: 'kaleido', name: '光の万華鏡', icon: '🔮', tag: 'なぞるだけで光の模様' }
+    { id: 'kaleido', name: '光の万華鏡', icon: '🔮', tag: 'なぞるだけで光の模様' },
+    { id: 'snowflake', name: '雪の結晶カット', icon: '❄️', tag: '切って広げて雪の結晶' }
   ];
   var RANKS = [['D', 0], ['C', .2], ['B', .4], ['A', .6], ['S', .8], ['SS', 1]];
 
