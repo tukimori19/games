@@ -1,0 +1,89 @@
+# ひまつぶしゲーム広場 — 作業の引き継ぎ（Claude向け）
+
+ユーザーと毎日1本、暇つぶしブラウザゲームを作って公開している。ユーザーは日本語・主にスマホから操作。
+返事は結論から、短く。ダッシュボード等の手順は画面の見たままに案内する。
+
+## 公開の仕組み
+- サイト: https://games.tukimori19.workers.dev/ （GitHub `tukimori19/games` の main に push → Cloudflare が自動デプロイ、数分で反映）
+- 1ゲーム = `public/<slug>/index.html`（外部ライブラリなし・PC/スマホ両対応）＋ `og.png`(1200×630) ＋ `thumb.jpg`(480×252)
+- ハブ `public/index.html`：`<!-- /GAMES -->` の直前にカードを追加（`<img src="./<slug>/thumb.jpg">` 付き）。最後のカードに自動で NEW。日替わり「今日のおすすめ」は一覧から重複を外す
+- `public/kit.js` の `GAMES` 配列にも追加（結果画面の「ほかのゲームも遊ぶ」・おすすめの候補）
+- `public/admin/index.html` の `NAMES` に `slug:'表示名'` を追加
+- コミットの author は `tukimori19`、push は `git -c push.negotiate=true push origin main`
+
+## 計測（Cloudflare Worker `src/worker.js` ＋ D1 `games-analytics`）
+- `track.js` が閲覧・初回操作・Xシェアを自動で数える。スコアを送るゲームは `<script>window.__trackManual=true;</script>` を track.js の前に置き、開始時 `track('play')`、終了時 `track('score',n)`
+- 管理画面 `/admin/`。`ADMIN_KEY` は Worker シークレットでユーザーだけが知る。聞かない・記録しない
+- 自分の端末は `?notrack=1` か管理画面のボタンで計測から除外（localStorage `trk_off`）
+- 試作（`/proto/`）には track.js を入れない・`noindex`
+
+## 作り方の流れ（毎回これ）
+1. ユーザーが条件を出す（よく出る条件：簡単操作／爽快感／ストレスフリー／短時間／パッと見の見栄え・SNS映え／競える）
+2. 4〜5案を出す（既存と被らないように）→ ユーザーが2〜3個選ぶ
+3. 試作を `public/proto/<slug>/` に置いて push、URLを渡す。スマホで遊んでもらって本番を決める
+4. 採用したら本番化チェックリスト（下）
+5. Typefully にX下書き（下の「宣伝」）
+
+### 本番化チェックリスト
+- `tools/src/<slug>.html` の `<title>` から「（試作）」と `noindex`、タイトル画面の「試作版」を外す
+- OGP: `og:*`・`twitter:card=summary_large_image`・絶対URL `https://games.tukimori19.workers.dev/<slug>/og.png`
+- 計測フック（__trackManual / play / score）
+- `og.png` を `tools/og/<slug>.html` などで描いて Playwright でスクショ、`thumb.jpg` は og.png を PIL で 480×252 に縮小
+- ハブ・kit.js・admin の3か所に追加、`tools/build.py` の出力先を本番に、`git rm -r public/proto/<slug>`
+- Playwright で本番URL（localhost）を自動プレイしてエラー0を確認
+
+## ソースの置き場所（tools/）
+- `tools/src/*.html` がテンプレート。`python3 tools/build.py [名前]` で public に書き出す
+  - `/*HEAD*/`=common_head.html（明るいUI）、`/*DARK*/`=dark_head.html（暗いネオン系UI）、`/*COMMON*/`=common.js（rng・today・音・保存・シェア・flash 等）、`/*MOCHI*/`=mochi_draw.js
+- 古いゲーム（sushi, onestroke, blackhole, mirrorcut, gravityseesaw, hanabi）は public 直書き
+- `tools/og/*.html` = OGP画像の描画ページ、`tools/test/*.py` = Playwright の自動プレイテスト（パスは書き換えて使う）
+- 確認用サーバー: `cd public && python3 -m http.server 8765`（バックグラウンドは `setsid nohup ... &`）
+
+## 公開中のゲーム
+| slug | 名前 | 中身 |
+|---|---|---|
+| sushi | お寿司キャラ合体パズル | タップで合体、20手 |
+| onestroke | 一筆書きパズル | レベル制 |
+| blackhole | ブラックホール・スイーパー | 45秒で吸い尽くす |
+| mirrorcut | ミラー・カット | 食べ物を50:50に切る、60秒 |
+| gravityseesaw | グラビティ・シーソー | 物理パズル（難易度はユーザーが遊んでから調整予定） |
+| hanabi | 連鎖花火 | 1タップ連鎖、1日3発。音は効果音ラボ（launch.mp3＝打ち上げ、booms.mp3＝開く音8種を1.2秒おきに並べたスプライト） |
+| mochitower | もちもちタワー | もちっこ積み、30秒。16種の表情 |
+| paint | ペンキ爆弾アート | 15発で何%塗れるか、10色 |
+| kaleido | 光の万華鏡 | 15秒なぞる＋完成ボタン。完成後はリングごとに逆回転する万華鏡アニメ、6秒ループの mp4 保存 |
+
+試作のまま残しているもの：`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
+
+## ゲーム作りのノウハウ
+- **ウケた路線**：暗い背景に光るもの（連鎖花火・万華鏡）、遊んだあとに絵が残るもの（ペンキ）、オリジナルキャラ「もちっこ」（`mochi_draw.js` の `PERSONAS` にスタンプ16種の顔と小物）
+- **デイリー**：日本時間の日付（`Kit.today()`）を種に乱数 → その日は全員同じ盤面。練習モードはランダム
+- **結果画面**：`Kit.result({game,el,ratio,score,fmt,text})` でランク絵文字バー（D〜SS）・今日のベスト・ほかのゲームが出る。`ratio` は自動プレイの点が S くらいになるように（機械は人よりかなり上手い）
+- **結果画像**：1080×1350 の canvas を作って「画像を保存」。スマホは `navigator.share({files})`、だめならダウンロード。Xのシェア文はURL付き
+- **画面**：論理サイズ 600×900 を画面に合わせて拡大縮小。`touch-action:none`。オーバーレイは `overflow:auto; justify-content:safe center`
+- **加算合成（lighter）は重ねすぎると真っ白になる**。軌跡を残す系は透明度を低く（0.05〜0.2）
+- **音**：Web Audio の合成で十分なことが多いが、リアルさが要る音（花火など）はユーザーが効果音ラボから渡してくれる。効果音ラボはクレジット不要・ゲーム内で鳴らすのはOK（素材の再配布はNG）。ffmpeg で切り出し・スプライト化
+- **動画**：`canvas.captureStream()`＋`MediaRecorder`（mp4 を優先、なければ webm）。12回対称の模様は30度回すと元に戻るのでループが作れる
+- **テスト**：Playwright（Python）で自動プレイ→スクショを横並びにして目で確認。IIFE で関数が外から呼べないゲームは `page.clock` で時間を早送り
+- 日本語フォントは `/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc`（PIL で文字入れ）
+
+## 宣伝
+### X（Typefully）
+- @0wmka、social_set_id **371934**。形は2投稿のスレッド：1つ目＝紹介文＋ハッシュタグ（＋画像/動画）、2つ目のリプ＝URL
+- APIではURLを含む投稿を公開できない → 下書きまで作って、ユーザーが Typefully の「公開」を押す
+- この環境から Typefully の画像アップロード（S3）は通らない → 画像・動画はユーザーに送って添付してもらう
+- 文字数は加重280まで（日本語は1文字=2）
+- 未整理：エラー下書き 12174010
+### note（tukimori1234）
+- 1本目「AIと毎日1本ゲームを作って公開している話」 https://note.com/tukimori1234/n/n6731446bf1c2
+- 2本目：元のタイトルは「noteを1本書いたら、訪問者が1日1人から7人になった」。公開後にユーザーが「AI」「ゲーム」を入れたタイトルに変更（正確なタイトルとURLは未確認）
+- 書き方の希望：結論から先に／AIっぽい構成にしない（「はじめに」「まとめ」・箇条書きだらけ禁止、体験として語る）／ゲームサイトのリンクを入れる。noteは表が使えない
+- 学び：タイトルに「AI」「ゲーム」が入ると読まれやすい（note内の一覧と検索が主な入口）。noteから実際にサイトへ人が来た
+### Instagram
+- Windsor.ai for Social Media コネクタで投稿（2つ目のアカウント）。**投稿前に必ず連携アカウントを確認してユーザーに見せる**
+- 動画は公開URLで渡す → `public/media/` に置く（`media/reel_kaleido.mp4` 配置済み・未投稿）
+- リールは 1080×1920：PIL でタイトル入りの背景を作り、ffmpeg で動画を重ねる。投稿文には「プロフィールのリンクから遊べます」（投稿内のURLは押せない）
+
+## 分かっていること（アクセス）
+- 最初は訪問者ほぼ自分だけ → noteを出した翌日に1日7人。流入元に note.com・t.co
+- ハブに来ても遊ばずに帰る人がいた → ハブにサムネを付けた
+- アメリカからのアクセスはリンクプレビューのボットが多い

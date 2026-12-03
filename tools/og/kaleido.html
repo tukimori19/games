@@ -1,0 +1,11 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id=c width=1200 height=630></canvas><script>
+const c=document.getElementById('c').getContext('2d');c.fillStyle='#05061a';c.fillRect(0,0,1200,630);
+const CX=330,CY=315,R=270;let hue=0;
+c.save();c.beginPath();c.arc(CX,CY,R,0,7);c.clip();c.globalCompositeOperation='lighter';c.lineCap='round';
+function s12(x0,y0,x1,y1,w,a){for(let k=0;k<6;k++)for(const m of [1,-1]){const th=k*Math.PI/3,co=Math.cos(th),si=Math.sin(th);const p=(x,y)=>[CX+co*x-si*y*m,CY+si*x+co*y*m];const [a0,b0]=p(x0,y0),[a1,b1]=p(x1,y1);c.beginPath();c.moveTo(a0,b0);c.lineTo(a1,b1);c.lineWidth=w;c.strokeStyle=`hsla(${hue%360},100%,55%,${a})`;c.stroke()}}
+let px=20,py=0;for(let i=0;i<900;i++){const a=i*.09,r=30+110*(1+Math.sin(a*.37))+25*Math.sin(a*1.7);const x=r*Math.cos(a),y=r*Math.sin(a*1.13);s12(px,py,x,y,12,.05);s12(px,py,x,y,5,.16);s12(px,py,x,y,1.6,.5);hue+=Math.hypot(x-px,y-py)*.25;px=x;py=y}
+c.restore();c.strokeStyle='rgba(255,255,255,.35)';c.lineWidth=2;c.beginPath();c.arc(CX,CY,R,0,7);c.stroke();
+c.textAlign='center';c.font='900 96px "Noto Sans CJK JP",sans-serif';c.shadowColor='#ff7af5';c.shadowBlur=30;c.fillStyle='#ffd6fa';c.fillText('光の万華鏡',885,280);c.shadowBlur=0;
+c.font='bold 36px "Noto Sans CJK JP",sans-serif';c.fillStyle='#fff';c.fillText('なぞるだけで、光の模様',885,360);c.fillText('完成するとくるくる回る！',885,410);
+c.font='bold 26px "Noto Sans CJK JP",sans-serif';c.fillStyle='rgba(255,255,255,.7)';c.fillText('ひまつぶしゲーム広場',885,570);
+</script></body></html>

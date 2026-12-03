@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id="c" width="1200" height="630"></canvas><script>
+const c=document.getElementById('c'),x=c.getContext('2d');
+const g=x.createLinearGradient(0,0,0,630);g.addColorStop(0,'#03040f');g.addColorStop(.7,'#0c1238');g.addColorStop(1,'#1b1440');x.fillStyle=g;x.fillRect(0,0,1200,630);
+let s=7;const R=()=>(s=(s*16807)%2147483647)/2147483647;
+x.fillStyle='#fff';for(let i=0;i<160;i++){x.globalAlpha=.3+R()*.5;const r=R()*1.6+.4;x.fillRect(R()*1200,R()*520,r,r)}x.globalAlpha=1;
+const PAL=['#ff4d6d','#ffb02e','#ffe45c','#7dff6b','#4df3ff','#6b8bff','#c86bff','#ff5cf0'];
+x.globalCompositeOperation='lighter';x.lineCap='round';
+const B=[[150,170,1.1],[330,110,.8],[1050,150,1.15],[890,90,.75],[980,330,.7],[200,380,.7],[90,300,.55],[1130,420,.5],[440,300,.55],[760,330,.55]];
+for(const [bx,by,k] of B){const col=PAL[Math.floor(R()*8)],col2=PAL[Math.floor(R()*8)];
+  for(let i=0;i<110;i++){const a=R()*Math.PI*2,sp=(140+R()*160)*k;let px=bx,py=by,vx=Math.cos(a)*sp,vy=Math.sin(a)*sp;const L=1+R()*.8;
+    for(let t=0;t<L;t+=1/60){const nx=px+vx/60,ny=py+vy/60;vy+=70/60;vx*=1-1.2/60;vy*=1-1.2/60;x.strokeStyle=i%3?col:col2;x.globalAlpha=.5*(1-t/L);x.lineWidth=1.8;x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny}}
+  const gr=x.createRadialGradient(bx,by,0,bx,by,60*k);gr.addColorStop(0,'#ffffffaa');gr.addColorStop(1,'#ffffff00');x.globalAlpha=1;x.fillStyle=gr;x.beginPath();x.arc(bx,by,60*k,0,7);x.fill()}
+x.globalCompositeOperation='source-over';x.globalAlpha=1;
+x.fillStyle='#04050c';let px=0;while(px<1200){const w=40+R()*60,h=40+R()*90;x.fillRect(px,630-h,w-4,h);px+=w}
+x.textAlign='center';x.font='900 120px "Noto Sans CJK JP","Hiragino Maru Gothic ProN",sans-serif';
+x.shadowColor='#ff5cf0';x.shadowBlur=40;const tg=x.createLinearGradient(330,0,870,0);tg.addColorStop(0,'#ffe45c');tg.addColorStop(.5,'#ff8bf2');tg.addColorStop(1,'#8be9ff');x.fillStyle=tg;x.fillText('連鎖花火',600,330);
+x.shadowBlur=12;x.shadowColor='#000';x.fillStyle='#fff';x.font='bold 40px "Noto Sans CJK JP",sans-serif';x.fillText('1タップで夜空を満開に！',600,410);
+x.font='bold 28px "Noto Sans CJK JP",sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('ひまつぶしゲーム広場',600,590);
+</script></body></html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html><html><body style="margin:0"><canvas id=c width=1200 height=630></canvas><script>
+const c=document.getElementById('c').getContext('2d');
+let h=12345;const r=()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return((h^=h>>>16)>>>0)/4294967296};
+c.fillStyle='#f3ede4';c.fillRect(0,0,1200,630);
+c.fillStyle='#8a5a36';c.fillRect(40,40,1120,550);c.fillStyle='#b98557';c.fillRect(52,52,1096,526);c.fillStyle='#fffdf7';c.fillRect(66,66,1068,498);
+c.save();c.beginPath();c.rect(66,66,1068,498);c.clip();
+const cols=['#ff5c8a','#ffb02e','#ffe066','#5cd65c','#2ad1b0','#3dc1f2','#3d7fd6','#9a6bff','#ff5cf0','#e8412f'];
+const S=[[150,150,90],[330,450,110],[560,120,80],[880,170,100],[1060,430,110],[760,520,80],[140,470,70],[1010,90,60],[470,300,60],[700,300,50]];
+S.forEach(([X,Y,rad],i)=>{c.fillStyle=cols[i%10];c.beginPath();for(let k=0;k<=36;k++){const a=k/36*6.283,q=.78+r()*.3+(k%3===0?r()*.18:0);c.lineTo(X+Math.cos(a)*rad*q,Y+Math.sin(a)*rad*q)}c.fill();
+ for(let k=0;k<14;k++){const a=r()*6.283,d=rad*(1+r()*.9),s=3+r()*rad*.14;c.beginPath();c.ellipse(X+Math.cos(a)*d,Y+Math.sin(a)*d,s*(1.6+r()),s,a,0,7);c.fill();if(r()<.5){c.beginPath();c.moveTo(X+Math.cos(a)*rad*.8,Y+Math.sin(a)*rad*.8);c.lineTo(X+Math.cos(a)*d,Y+Math.sin(a)*d);c.lineWidth=s*.9;c.strokeStyle=cols[i%10];c.stroke()}}
+ for(let k=0;k<3;k++){const ax=X+(r()-.5)*rad*1.2,len=20+r()*rad*.8,w=4+r()*8;c.beginPath();c.roundRect(ax-w/2,Y,w,rad*.7+len,w/2);c.fill()}
+ c.fillStyle='rgba(255,255,255,.25)';c.beginPath();c.ellipse(X-rad*.3,Y-rad*.35,rad*.28,rad*.12,-.5,0,7);c.fill()});
+c.restore();
+c.fillStyle='rgba(255,253,247,.85)';c.beginPath();c.roundRect(290,215,620,200,40);c.fill();
+c.textAlign='center';c.lineJoin='round';const T=(t,y,s,col)=>{c.font='900 '+s+'px "Noto Sans CJK JP",sans-serif';c.lineWidth=s*.22;c.strokeStyle='#fff';c.strokeText(t,600,y);c.fillStyle=col;c.fillText(t,600,y)};
+T('ペンキ爆弾アート',320,96,'#ff5c8a');c.font='bold 36px "Noto Sans CJK JP",sans-serif';c.fillStyle='#6b4a36';c.fillText('タップでベチャッ！ 15発で何%塗れる？',600,385);
+</script></body></html>
