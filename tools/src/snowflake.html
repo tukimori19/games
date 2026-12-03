@@ -46,6 +46,7 @@ html,body{background:#0a1433}
   <a class="sh" id="share" target="_blank" rel="noopener noreferrer">𝕏 で結晶をシェア</a>
   <button class="sv" id="watch" style="background:#4a8dff">❄ 雪をながめる</button>
   <button class="btn alt" id="again">もう一度</button>
+  <button class="btn alt" id="other" style="background:#4a8dff!important">❄ 今日の紙で切る</button>
   <a class="bmc" href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">☕ コーヒーで応援</a>
   <div class="kit"></div>
 </div>
@@ -75,7 +76,7 @@ function start(m){ac();mode=m;const r=rng(today()+'sf');paper=m==='daily'?PAPERS
   $('tV').textContent=TIME;$('nV').textContent=0;flash((m==='daily'?'今日の紙：':'')+paper[0],'#ffe45c')}
 $('watch').onclick=()=>{$('result').classList.add('hide');$('back').classList.remove('hide')};
 $('back').onclick=e=>{e.stopPropagation();$('back').classList.add('hide');$('result').classList.remove('hide')};
-$('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);
+$('daily').onclick=()=>start('daily');$('free').onclick=()=>start('free');$('again').onclick=()=>start(mode);$('other').onclick=()=>start(mode==='daily'?'free':'daily');
 const local=e=>{const f=toField(e);return[(f[0]-AX)/DS,(f[1]-AY)/DS]};
 const inWedge=p=>{const r=Math.hypot(p[0],p[1]),a=Math.atan2(p[0],-p[1]);return r<R&&Math.abs(a)<H+.02};
 function hasPaper(p){const x=Math.round(p[0]*MR+MAX*MR),y=Math.round(p[1]*MR+MAY*MR);if(x<0||y<0||x>=MW*MR||y>=MH*MR)return false;return wx.getImageData(x,y,1,1).data[3]>40}
@@ -171,7 +172,7 @@ const bestKey=()=>'sf_best_'+today();
 (()=>{let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: 繊細さ '+b})();
 function showResult(){const S=score;if(lastImg&&result.A)spawnFalls(30,false);
   const nb=mode==='daily'?dailyBest(bestKey(),S):'';
-  $('big').textContent=S;$('rMode').textContent=(mode==='daily'?today().slice(5).replace('-','/')+' 今日の紙「'+paper[0]+'」':'練習（'+paper[0]+'）')+' '+nb;
+  $('big').textContent=S;$('again').textContent=mode==='daily'?'もう一度（今日の紙）':'もう一度（練習）';$('other').textContent=mode==='daily'?'練習する（ランダムな色）':'❄ 今日の紙で切る';$('rMode').textContent=(mode==='daily'?today().slice(5).replace('-','/')+' 今日の紙「'+paper[0]+'」':'練習（'+paper[0]+'）')+' '+nb;
   stats([['切った回数',cuts+'回'],['ハサミの長さ',Math.round(cutLen/10)+'cm'],['落ちたかけら',result.fall?'あり':'なし']]);
   const txt='雪の結晶カットで、繊細さ'+S+'の結晶ができた❄ #雪の結晶カット';
   const st=window.Kit?Kit.result({game:'snowflake',el:$('result'),ratio:S/280,score:mode==='daily'?S:null,fmt:v=>'繊細さ '+v,text:txt}):txt;
