@@ -28,7 +28,7 @@ async def run(color_idx,reel=False,seed_flake=None):
     await pg.goto('http://localhost:8765/snowflake/?notrack=1')
     import time as _t
     await pg.clock.pause_at(int(_t.time()*1000)+1500)
-    await pg.add_style_tag(content='#mute,#undo{display:none!important}')
+    await pg.add_style_tag(content='#mute,#undo,#back{display:none!important}')
     n=[0];os.makedirs('frames',exist_ok=True)
     async def adv(ms):
       steps=max(1,round(ms/1000*FPS))
@@ -47,15 +47,15 @@ async def run(color_idx,reel=False,seed_flake=None):
         a,b=st;qa=await ts(*a);await pg.mouse.move(*qa);await pg.mouse.down()
         for t in range(1,9):
           q=await ts(a[0]+(b[0]-a[0])*t/8,a[1]+(b[1]-a[1])*t/8);await pg.mouse.move(*q)
-          if reel or t%4==0: await adv(34)
-        await pg.mouse.up();await adv(100)
+          if (reel and t%2==0) or t%4==0: await adv(34)
+        await pg.mouse.up();await adv(66 if reel else 100)
     await adv(400)
     print('state',await pg.evaluate('__sf.state'),await pg.inner_text('#tV'),await pg.inner_text('#nV'))
-    await pg.click('#done');await adv(5600)
+    await pg.click('#done');await adv(6600)
     res=await pg.evaluate('JSON.stringify(__sf.result)')
     fl=await pg.evaluate('__sf.flake()')
     if reel:
-      await pg.click('#watch');await adv(4500)
+      await pg.click('#watch');await adv(5000)
     await br.close();return res,fl,errs,n[0]
 if __name__=='__main__':
   r,fl,e,n=asyncio.run(run(int(sys.argv[1]) if len(sys.argv)>1 else 0))

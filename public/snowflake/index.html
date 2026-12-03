@@ -205,7 +205,7 @@ function bloom(){result=analyze();score=result.score;if(result.A)keepLast();fanf
 
 // 最後に作った結晶：小さくなって上から降ってくる（次に開いたときのタイトルでも）
 let lastImg=null,falls=[];
-function spawnFalls(n,already){falls=[];for(let i=0;i<n;i++)falls.push({x:Math.random(),y:already?Math.random()*1.1-.1:-.08-Math.random()*.9,s:22+Math.random()*46,v:.06+Math.random()*.08,a:Math.random()*6,va:(Math.random()-.5)*1.2,w:Math.random()*6,o:.55+Math.random()*.4})}
+function spawnFalls(n,already){falls=[];for(let i=0;i<n;i++)falls.push({x:Math.random(),y:already?Math.random()*1.1-.1:-.05-Math.random()*.45,s:22+Math.random()*46,v:.09+Math.random()*.08,a:Math.random()*6,va:(Math.random()-.5)*1.2,w:Math.random()*6,o:.55+Math.random()*.4})}
 function keepLast(){const c=mk(160,160);c.getContext('2d').drawImage(K,0,0,160,160);lastImg=c;try{localStorage.setItem('sf_last',c.toDataURL('image/png'))}catch(e){}}
 try{const d=localStorage.getItem('sf_last');if(d){const im=new Image();im.onload=()=>{lastImg=im;if(state==='title')spawnFalls(22,true)};im.src=d}}catch(e){}
 // 背景の雪
@@ -216,12 +216,12 @@ function step(dt){
   for(const s of scraps){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vy+=520*dt;s.a+=s.va*dt;s.l+=dt}scraps=scraps.filter(s=>s.l<1.2);
   for(const s of sparks){s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.97;s.vy*=.97;s.l+=dt}sparks=sparks.filter(s=>s.l<1.4);
   if(state==='play'&&started){tLeft-=dt;$('tV').textContent=Math.ceil(Math.max(0,tLeft));$('time').classList.toggle('low',tLeft<=5);if(tLeft<=0)finish()}
-  if(state==='unfold'||state==='over'){const pu=u;u+=dt;if(pu<1.8&&u>=1.8)bloom();if(u>=1.8)rot+=dt*.18;if(state==='unfold'&&u>5.3){state='over';showResult()}}}
+  if(state==='unfold'||state==='over'){const pu=u;u+=dt;if(pu<1.8&&u>=1.8)bloom();if(pu<4.7&&u>=4.7&&lastImg&&result&&result.A)spawnFalls(30,false);if(u>=1.8)rot+=dt*.18;if(state==='unfold'&&u>5.3){state='over';showResult()}}}
 function drawWedgeAt(c,x,y,s,a,sx){c.save();c.translate(x,y);c.rotate(a);c.scale(s*(sx==null?1:sx),s);c.drawImage(wm,-MAX,-MAY,MW,MH);c.restore()}
 function draw(t){cx.setTransform(dpr,0,0,dpr,0,0);
   const g=cx.createLinearGradient(0,0,0,innerHeight);g.addColorStop(0,'#071030');g.addColorStop(1,'#1c2f66');cx.fillStyle=g;cx.fillRect(0,0,innerWidth,innerHeight);
   cx.fillStyle='rgba(255,255,255,.7)';for(const s of snow){cx.globalAlpha=.25+s.r/4;cx.beginPath();cx.arc(s.x*innerWidth,s.y*innerHeight,s.r,0,7);cx.fill()}cx.globalAlpha=1;
-  if(lastImg&&(state==='title'||state==='over'))for(const f of falls){cx.save();cx.globalAlpha=f.o;cx.translate(f.x*innerWidth,f.y*innerHeight);cx.rotate(f.a);cx.shadowColor='rgba(170,215,255,.9)';cx.shadowBlur=8;cx.drawImage(lastImg,-f.s/2,-f.s/2,f.s,f.s);cx.restore()}
+  if(lastImg&&(state==='title'||state==='over'||state==='unfold'&&u>4.7))for(const f of falls){cx.save();cx.globalAlpha=f.o;cx.translate(f.x*innerWidth,f.y*innerHeight);cx.rotate(f.a);cx.shadowColor='rgba(170,215,255,.9)';cx.shadowBlur=8;cx.drawImage(lastImg,-f.s/2,-f.s/2,f.s,f.s);cx.restore()}
   cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);
   if(state==='play'||state==='title'&&false){
     cx.save();cx.translate(AX,AY);cx.scale(DS,DS);wedgePath(cx,R);cx.fillStyle='rgba(255,255,255,.04)';cx.fill();cx.setLineDash([6,8]);cx.lineWidth=1.5/DS;cx.strokeStyle='rgba(255,255,255,.3)';cx.stroke();cx.setLineDash([]);cx.restore();
@@ -257,7 +257,7 @@ function loop(t){const dt=Math.min(.05,(t-lt)/1000);lt=t;step(dt);draw(t/1000);
 requestAnimationFrame(loop);
 const bestKey=()=>'sf_best_'+today();
 (()=>{let b=null;try{b=localStorage.getItem(bestKey())}catch(e){}if(b)$('todayBest').textContent='今日のベスト: 繊細さ '+b})();
-function showResult(){const S=score;if(lastImg&&result.A)spawnFalls(30,false);
+function showResult(){const S=score;
   const nb=mode==='daily'?dailyBest(bestKey(),S):'';
   $('big').textContent=S;$('again').textContent=mode==='daily'?'もう一度（今日の紙）':'もう一度（練習）';$('other').textContent=mode==='daily'?'練習する（'+(pick>=0?PAPERS[pick][0]:'ランダムな色')+'）':'❄ 今日の紙で切る';swatches($('swR'));$('rMode').textContent=(mode==='daily'?today().slice(5).replace('-','/')+' 今日の紙「'+paper[0]+'」':'練習（'+paper[0]+'）')+' '+nb;
   stats([['切った回数',cuts+'回'],['ハサミの長さ',Math.round(cutLen/10)+'cm'],['落ちたかけら',result.fall?'あり':'なし']]);
