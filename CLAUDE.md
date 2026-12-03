@@ -84,7 +84,8 @@
 - Windsor.ai for Social Media コネクタで投稿（2つ目のアカウント）。**投稿前に必ず連携アカウントを確認してユーザーに見せる**
 - 動画は公開URLで渡す → `public/media/` に置く（このリポジトリに push すればURLになる）
 - **ユーザーが「インスタに投稿して」と言ったら（動画・画像付き）、動画/画像の作成 → `public/media/` に置いて push → 投稿文作成 → 連携アカウントを見せてOKをもらう → 投稿、まで自動で進める**。URLを置く作業をユーザーに頼まない
-- 投稿済み：光の万華鏡（reel_kaleido.mp4）、もちっこスタンプ使用例（reel_mochikko_stamps.mp4）、もちっこ動くスタンプ＋ずんだもん音声（reel_mochikko_anime.mp4）
+- 投稿済み：光の万華鏡（reel_kaleido.mp4）、もちっこスタンプ使用例（reel_mochikko_stamps.mp4）、もちっこ動くスタンプ＋ずんだもん音声（reel_mochikko_anime.mp4、動くスタンプは未承認のため削除希望→Windsorに削除権限がなくアプリから手動削除を案内）、もちっこ敬語スタンプ＋ずんだもん（reel_mochikko_keigo.mp4）
+- Windsor経由のInstagramは削除不可（instagram_manage_contents 権限なし。Facebook経由で再接続すれば可能）
 - ずんだもん音声：VOICEVOX core 0.17.1 の Python wheel・onnxruntime・0.vvm・open_jtalk辞書を GitHub Releases から取得（`tools/voice/tts.py`、ずんだもんノーマル style 3、speed 1.1）。自動モードだと実行が止められるので、ユーザーに「手動」モードにしてもらってから実行。投稿文に「VOICEVOX:ずんだもん」のクレジット必須
 - push直後は Cloudflare の反映前で Instagram がエラーになることがある → 2分ほど待って再実行、雪の結晶カット（reel_snowflake.mp4・ずんだもん音声入り、2026-12-03）
 - もちっこLINEスタンプ「もちっこ｜のびる・ふくらむ毎日スタンプ」 https://line.me/S/sticker/38395355 。スタンプ画像の素材は未収録（ユーザーの16個プレビュー画像から切り出して使った）
