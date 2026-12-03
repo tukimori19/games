@@ -117,7 +117,7 @@ function stroked(x,t,X,Y,size,col){x.font='900 '+size+'px "Hiragino Maru Gothic 
 const TIME=20,R=520,H=Math.PI/12,MR=2,MW=300,MH=540,MAX=150,MAY=530; // くさび形（1/12）の紙。頂点＝中心
 const AX=300,AY=835,DS=1.2;        // 切る画面でのくさびの位置と倍率
 const CX=300,CY=440,FR=275;        // 広げた結晶の中心と半径
-const CW=20,PR=16;                  // ハサミの幅・穴の半径（紙の単位）
+const CW=13,PR=11;                  // ハサミの幅・穴の半径（紙の単位）
 const PAPERS=[['しろ','#ffffff'],['みずいろ','#bfe9ff'],['さくら','#ffd1e6'],['きんいろ','#ffe08a'],['ミント','#c4f5da'],['ラベンダー','#dccfff'],['ゆきあお','#9fc8ff']];
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 const wm=mk(MW*MR,MH*MR),wx=wm.getContext('2d',{willReadFrequently:true});wx.setTransform(MR,0,0,MR,MAX*MR,MAY*MR);
