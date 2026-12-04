@@ -12,7 +12,8 @@
     { id: 'mochitower', name: 'もちもちタワー', icon: '🍡', tag: 'もちっこを30秒で積み上げろ' },
     { id: 'paint', name: 'ペンキ爆弾アート', icon: '🎨', tag: 'ベチャッと塗って作品づくり' },
     { id: 'kaleido', name: '光の万華鏡', icon: '🔮', tag: 'なぞるだけで光の模様' },
-    { id: 'snowflake', name: '雪の結晶カット', icon: '❄️', tag: '切って広げて雪の結晶' }
+    { id: 'snowflake', name: '雪の結晶カット', icon: '❄️', tag: '切って広げて雪の結晶' },
+    { id: 'xmastree', name: 'ポンポン・クリスマスツリー', icon: '🎄', tag: '押すだけでツリーが完成' }
   ];
   var RANKS = [['D', 0], ['C', .2], ['B', .4], ['A', .6], ['S', .8], ['SS', 1]];
 

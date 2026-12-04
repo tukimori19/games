@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
-<title>ポンポン・クリスマスツリー（試作）| ひまつぶしゲーム広場</title>
+<title>ポンポン・クリスマスツリー | ひまつぶしゲーム広場</title>
+<meta name="description" content="ボタンを押すだけで飾りがツリーへポン！ 💡でライトが巻きつき、最後は点灯してスノードームに。振ると雪が舞うクリスマスツリーゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="ポンポン・クリスマスツリー｜押すだけでツリーが完成">
+<meta property="og:description" content="ボタンを押すだけで飾りがツリーへポン！ 💡でライトが巻きつき、最後は点灯してスノードームに。振ると雪が舞うクリスマスツリーゲーム。">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/xmastree/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/xmastree/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ポンポン・クリスマスツリー｜押すだけでツリーが完成">
+<meta name="twitter:description" content="ボタンを押すだけで飾りがツリーへポン！ 💡でライトが巻きつき、最後は点灯してスノードームに。振ると雪が舞うクリスマスツリーゲーム。">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/xmastree/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <script src="/kit.js"></script>
 /*HEAD*/
 /*DARK*/
@@ -32,7 +46,6 @@ html,body{background:#06102a}
 <div id="msg"></div>
 <button id="mute" aria-label="ミュート">🔊</button>
 <div class="ov" id="title">
-  <div class="sub">試作版</div>
   <h1>ポンポン・クリスマスツリー</h1>
   <canvas id="tc" width="300" height="360" style="width:150px;height:180px"></canvas>
   <div class="sub">ボタンを押すだけで飾りがツリーへ<b>ポン！</b><br>💡でライトがくるっと巻きつくよ。<br>最後は点灯して<b>スノードーム</b>に❄</div>
@@ -185,7 +198,7 @@ let lastShake=0;addEventListener('devicemotion',e=>{const a=e.accelerationInclud
 function askMotion(){try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}}
 
 $('start').onclick=()=>start();$('again').onclick=()=>start();
-function start(){ac();loadBell();items=[];strings=[];history=[];lit=0;domeK=0;topStar=0;state='play';score=0;initFlakes();
+function start(){ac();loadBell();window.track&&window.track('play');items=[];strings=[];history=[];lit=0;domeK=0;topStar=0;state='play';score=0;initFlakes();
   ['title','result','back'].forEach(i=>$(i).classList.add('hide'));['tools','undo','hint'].forEach(i=>$(i).classList.remove('hide'));$('go').classList.add('hide');
   tool='ball';buildTools();$('hint').textContent=MODE==='combo'?'下の飾りボタンを押すとツリーに飛んでいくよ！':'ツリーをタップして飾ろう（💡はなぞってライト）';
   $('go').textContent=MODE==='light'?'✨ 点灯！':MODE==='dome'?'❄ スノードームにする':'✨ 点灯してスノードームへ'}
@@ -234,7 +247,7 @@ function showResult(){const S=score;$('big').textContent=S;
   stats([['飾り',res.n+'個'],['種類',res.types+'種']].concat(MODE==='dome'?[]:[['ライト',res.bulbs+'個']]));
   const txt='ポンポン・クリスマスツリーで、映え度'+S+'のツリーができた🎄 #ポンポンツリー';
   const st=window.Kit?Kit.result({game:'xmastree',el:$('result'),ratio:S/100,score:S,fmt:v=>'映え度 '+v,text:txt}):txt;
-  share(st);makeImage(S);$('result').classList.remove('hide')}
+  share(st);makeImage(S);$('result').classList.remove('hide');window.track&&window.track('score',S)}
 function makeImage(S){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   x.save();x.scale(1.5,1.5);x.translate(0,-10);scene(x,T);x.restore();
   x.textAlign='center';x.font='900 70px sans-serif';x.shadowColor='#ffb300';x.shadowBlur=22;x.fillStyle='#fff3c4';x.fillText('Merry Christmas',W/2,96);x.shadowBlur=0;
@@ -252,7 +265,7 @@ $('rec').onclick=()=>{if(rec)return;const mime=pickMime();if(!mime)return;const 
     try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:SAVETAG});return}}catch(e){if(e&&e.name==='AbortError')return}
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f.name;document.body.appendChild(a);a.click();a.remove()};
   mr.start();setTimeout(()=>mr.stop(),6000)};
-window.__xm={get state(){return state},get score(){return score},get items(){return items.length},toScreen:(x,y)=>[ox+x*sc,oy+y*sc],inTree,halfW};
+window.__xm={get state(){return state},get score(){return score},get items(){return items.length},toScreen:(x,y)=>[ox+x*sc,oy+y*sc],inTree,halfW,snap:(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.scale(w/600,h/900);scene(g,T);return c.toDataURL('image/png')}};
 })();
 </script>
 </body>
