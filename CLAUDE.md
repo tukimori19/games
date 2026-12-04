@@ -97,7 +97,7 @@
 - 投稿時は `thumb_offset`（ミリ秒）か `cover_url` でサムネの場面を指定する（指定しないと最初のフレーム＝無地背景がサムネになる）
 - プロフィールのリンク欄にゲーム広場とLINEスタンプの2つを登録済み
 - リールの録画：Playwright の `page.clock`（install → goto → pause_at）でコマ送りしながらスクショ → ffmpeg（例 `tools/test/test_snowflake_rec.py`）
-- **ずんだもん音声**：ユーザーのPC（satoshi）の VOICEVOX をコンピューター操作で動かす。セリフを1行ずつ入力（＋で行追加）→ ファイル＞音声書き出し → フォルダー `C:\Users\satos\ずんだもん音声` を選ぶ（ファイルダイアログは文字入力不可、ダブルクリックで移動）→ device_stage_files で取り込み → ffmpeg の adelay で場面に合わせる。投稿文と動画に「VOICEVOX:ずんだもん」のクレジット必須。device_bash からPCの localhost（VOICEVOXエンジン）には届かない。12/4はPCのVOICEVOXが「エンジン起動中」のまま進まず、声なし（鈴＋効果音）でリールを作った。コンテナでの VOICEVOX ダウンローダー実行は自動モードの判定で止められた
+- **ずんだもん音声**：ユーザーのPC（satoshi）の VOICEVOX をコンピューター操作で動かす。セリフを1行ずつ入力（＋で行追加）→ ファイル＞音声書き出し → フォルダー `C:\Users\satos\ずんだもん音声` を選ぶ（ファイルダイアログは文字入力不可、ダブルクリックで移動）→ device_stage_files で取り込み → ffmpeg の adelay で場面に合わせる。投稿文と動画に「VOICEVOX:ずんだもん」のクレジット必須。device_bash からPCの localhost（VOICEVOXエンジン）には届かない。PCのVOICEVOXは起動直後に固まることがある（画面が古いまま見える）→ ユーザーに開き直してもらうと動く。コンテナでの VOICEVOX ダウンローダー実行は自動モードの判定で止められた
 - リールは 1080×1920：PIL でタイトル入りの背景を作り、ffmpeg で動画を重ねる。投稿文には「プロフィールのリンクから遊べます」（投稿内のURLは押せない）
 
 ## もちっこLINEスタンプ
