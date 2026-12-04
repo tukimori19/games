@@ -18,7 +18,7 @@ html,body{background:#06102a}
 .fb{position:fixed;z-index:4;border:2px solid rgba(255,255,255,.7);border-radius:999px;font-weight:900;color:#fff;font-family:inherit}
 #go{left:50%;bottom:66px;transform:translateX(-50%);padding:10px 26px;font-size:17px;background:linear-gradient(90deg,#ffb300,#ff5a5a);box-shadow:0 0 18px rgba(255,180,0,.6);white-space:nowrap}
 #undo{left:10px;bottom:66px;padding:7px 12px;font-size:13px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.35)}
-#back{left:50%;bottom:20px;transform:translateX(-50%);padding:9px 24px;font-size:15px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
+#back{left:50%;top:12px;transform:translateX(-50%);padding:9px 24px;font-size:15px;background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.45)}
 #mute{bottom:66px!important}
 #preview{display:block}</style>
 </head>
@@ -124,9 +124,9 @@ function stepFlakes(dt){for(const f of flakes){if(f.s)continue;f.vy+=38*dt;f.vx*
   if(f.y>floorY(f.x)&&Math.abs(f.vy)<40){f.y=floorY(f.x)-Math.random()*3;f.s=true;f.vx=f.vy=0}}}
 function drawDome(g,t,k){if(k<=0)return;g.save();g.globalAlpha=k;
   // 台座
-  const by=DBASE[1];const gr=g.createLinearGradient(0,by,0,by+120);gr.addColorStop(0,'#b3202a');gr.addColorStop(1,'#5a0e14');g.fillStyle=gr;g.beginPath();g.moveTo(DC[0]-200,by);g.lineTo(DC[0]+200,by);g.lineTo(DC[0]+235,by+115);g.lineTo(DC[0]-235,by+115);g.closePath();g.fill();
-  g.fillStyle='#e0b84a';g.fillRect(DC[0]-205,by-4,410,12);g.fillRect(DC[0]-232,by+104,464,12);
-  g.font='italic 900 30px Georgia,serif';g.textAlign='center';g.fillStyle='#ffe08a';g.shadowColor='#ffcc4d';g.shadowBlur=10;g.fillText('Merry Christmas',DC[0],by+68);g.shadowBlur=0;
+  const by=DBASE[1];const gr=g.createLinearGradient(0,by,0,by+140);gr.addColorStop(0,'#b3202a');gr.addColorStop(1,'#5a0e14');g.fillStyle=gr;g.beginPath();g.moveTo(DC[0]-200,by);g.lineTo(DC[0]+200,by);g.lineTo(DC[0]+240,by+140);g.lineTo(DC[0]-240,by+140);g.closePath();g.fill();
+  g.fillStyle='#e0b84a';g.fillRect(DC[0]-205,by-4,410,12);g.fillRect(DC[0]-237,by+129,474,12);
+  g.font='italic 900 30px Georgia,serif';g.textAlign='center';g.fillStyle='#ffe08a';g.shadowColor='#ffcc4d';g.shadowBlur=10;g.fillText('Merry Christmas',DC[0],by+108);g.shadowBlur=0;
   g.restore()}
 function drawGlass(g,t,k){if(k<=0)return;g.save();g.globalAlpha=k;
   g.save();g.beginPath();g.arc(DC[0],DC[1],DR,0,7);g.clip();
@@ -185,12 +185,12 @@ let lastShake=0;addEventListener('devicemotion',e=>{const a=e.accelerationInclud
 function askMotion(){try{if(window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}}
 
 $('start').onclick=()=>start();$('again').onclick=()=>start();
-function start(){ac();items=[];strings=[];history=[];lit=0;domeK=0;topStar=0;state='play';score=0;initFlakes();
+function start(){ac();loadBell();items=[];strings=[];history=[];lit=0;domeK=0;topStar=0;state='play';score=0;initFlakes();
   ['title','result','back'].forEach(i=>$(i).classList.add('hide'));['tools','undo','hint'].forEach(i=>$(i).classList.remove('hide'));$('go').classList.add('hide');
   tool='ball';buildTools();$('hint').textContent=MODE==='combo'?'下の飾りボタンを押すとツリーに飛んでいくよ！':'ツリーをタップして飾ろう（💡はなぞってライト）';
   $('go').textContent=MODE==='light'?'✨ 点灯！':MODE==='dome'?'❄ スノードームにする':'✨ 点灯してスノードームへ'}
 $('go').onclick=e=>{e.stopPropagation();if(state!=='play')return;if(MODE!=='light')askMotion();finish()};
-function finish(){state='finale';T0=T;['tools','undo','go','hint'].forEach(i=>$(i).classList.add('hide'));topStar=.001;
+function finish(){state='finale';T0=T;finale.sh=0;loadBell();['tools','undo','go','hint'].forEach(i=>$(i).classList.add('hide'));topStar=.001;
   [784,988,1175,1568].forEach((f,i)=>tone(f,.6,'triangle',.08,0,i*.08));score=calcScore()}
 let T0=0;
 function calcScore(){const n=items.length,types=new Set(items.map(i=>i.type)).size,cols=new Set(items.filter(i=>i.type==='ball'||i.type==='bow').map(i=>i.col)).size,bulbs=strings.reduce((a,s)=>a+s.bulbs.length,0);
@@ -207,12 +207,15 @@ function step(dt){T+=dt;
   if(topStar>0&&topStar<1)topStar=Math.min(1,topStar+dt/.5);
   if(domeK>.3)stepFlakes(dt);
   if(state==='finale'){const u=T-T0;
-    if(MODE==='light'){if(u>.6&&!lit){lit=1;lightOn()}if(u>4){state='over';showResult()}}
-    else if(MODE==='dome'){if(u>.5){domeK=Math.min(1,domeK+dt/1.4)}if(u>1.9&&!finale.sh){finale.sh=1;tone(2093,.8,'sine',.05);shake(1)}if(u>4.6){state='over';showResult()}}
-    else{if(u>.6&&!lit){lit=1;lightOn()}if(u>2.6){domeK=Math.min(1,domeK+dt/1.4)}if(u>4&&!finale.sh){finale.sh=1;tone(2093,.8,'sine',.05);shake(1)}if(u>6.6){state='over';showResult()}}}
+    if(MODE==='light'){if(u>.6&&!lit){lit=1;lightOn();bell()}if(u>4){state='over';showResult()}}
+    else if(MODE==='dome'){if(u>.5){domeK=Math.min(1,domeK+dt/1.4)}if(u>1.9&&!finale.sh){finale.sh=1;bell();shake(1)}if(u>4.6){state='over';showResult()}}
+    else{if(u>.6&&!lit){lit=1;lightOn()}if(u>2.6){domeK=Math.min(1,domeK+dt/1.4)}if(u>4&&!finale.sh){finale.sh=1;bell();shake(1)}if(u>6.6){state='over';showResult()}}}
   if(rec)recFrame()}
 const finale={};
-function lightOn(){[523,659,784,1046,1318,1568].forEach((f,i)=>{tone(f,.9,'sine',.06,0,i*.07);tone(f*1.5,.5,'triangle',.02,0,i*.07)});noise(1.2,'highpass',4000,8000,.04)}
+let bellBuf=null,bellLoading=false;
+function loadBell(){const a=ac();if(!a||bellBuf||bellLoading)return;bellLoading=true;fetch('/sounds/xmas_bell.mp3').then(r=>r.arrayBuffer()).then(b=>a.decodeAudioData(b)).then(d=>bellBuf=d).catch(()=>{bellLoading=false})}
+function bell(){const a=ac();if(!a||muted||!bellBuf)return;const s=a.createBufferSource(),g=a.createGain();g.gain.value=.3;s.buffer=bellBuf;s.connect(g).connect(a.destination);s.start()}
+function lightOn(){if(bellBuf&&MODE==='light')return;[523,659,784,1046,1318,1568].forEach((f,i)=>{tone(f,.9,'sine',.04,0,i*.07)});noise(1.2,'highpass',4000,8000,.03)}
 function draw(){cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#06102a';cx.fillRect(0,0,innerWidth,innerHeight);
   cx.setTransform(dpr*sc,0,0,dpr*sc,dpr*ox,dpr*oy);scene(cx,T)}
 // タイトルのツリー
