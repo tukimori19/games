@@ -3,8 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>もちっこ ぷにぷに連鎖（試作）</title>
-<meta name="robots" content="noindex">
+<title>もちっこ ぷにぷに連鎖 | ひまつぶしゲーム広場</title>
+<meta name="description" content="もちっこを1匹タップするだけ！触れた仲間が次々ぷにっと弾ける大連鎖。サンタやトナカイを巻き込んで全部消せたらパーフェクト！">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="もちっこ ぷにぷに連鎖｜1タップで大連鎖">
+<meta property="og:description" content="もちっこを1匹タップするだけ！触れた仲間が次々ぷにっと弾ける大連鎖。サンタやトナカイを巻き込んで全部消せたらパーフェクト！">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/mochichain/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/mochichain/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="もちっこ ぷにぷに連鎖｜1タップで大連鎖">
+<meta name="twitter:description" content="もちっこを1匹タップするだけ！触れた仲間が次々ぷにっと弾ける大連鎖。サンタやトナカイを巻き込んで全部消せたらパーフェクト！">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/mochichain/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <style>
   :root { --bg1:#ffe9f0; --bg2:#e8f3ff; --ink:#5a4a52; --accent:#ff7aa2; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -45,7 +59,6 @@
 
 <div id="start" class="overlay">
   <div class="card">
-    <p class="small" style="margin:0">試作版</p>
     <h1>もちっこ<br>ぷにぷに連鎖</h1>
     <p>もちっこを<b>1匹だけ</b>タップ！<br>触れた仲間も次々に弾けるよ。</p>
     <div class="rules">
@@ -70,6 +83,7 @@
     <button class="primary" id="againBtn">もう1回</button>
     <button class="sub" id="shareBtn">Xでシェア</button><br>
     <button class="link" id="viewBtn">盤面を見る</button>
+    <a class="link" href="/" style="display:inline-block">ほかのゲームも遊ぶ</a>
   </div>
 </div>
 <button class="sub hidden" id="backBtn">結果に戻る</button>
@@ -92,7 +106,7 @@
   const KINDS = ['plain', 'plain', 'plain', 'santa', 'santa', 'reindeer', 'present', 'present'];
   const GOLD_RATE = 0.06;
   const PART_COLOR = { plain: '#ffc2d4', santa: '#e8435a', reindeer: '#b07a4f', present: '#3fae6a' };
-  const GAME_URL = location.origin + location.pathname;
+  const GAME_URL = 'https://games.tukimori19.workers.dev/mochichain/';
 
   // ===== 保存（使えない環境でも動くようにtry/catch） =====
   const KEY = 'mochiChain_v2';
@@ -508,12 +522,14 @@
   function start() {
     $('start').classList.add('hidden'); $('result').classList.add('hidden'); $('backBtn').classList.add('hidden');
     spawn(); playing = true;
+    try { window.track && track('play'); } catch (e) {}
   }
 
   let isBest = false;
   function finish() {
     playing = false;
     lastScore = score;
+    try { window.track && track('score', score); } catch (e) {}
     isBest = score > state.best;
     if (isBest) state.best = score;
     save();
