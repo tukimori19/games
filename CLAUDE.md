@@ -54,7 +54,7 @@
 | xmastree | ポンポン・クリスマスツリー | ボタンで飾りがツリーへ飛んでポン、💡でライトが巻きつく→点灯→スノードーム（振る・こすると雪）。完成時に鈴（/sounds/xmas_bell.mp3、ユーザー提供、音量0.3）。映え度＝数・種類・色・散らばり・ライト。`tools/src/xmas_core.html` を `tools/gen_xmas.py` で3つに書き出す（試作 proto/xmaslight・proto/xmasdome も残置） |
 | snowflake | 雪の結晶カット | くさび形の紙を20秒切って広げる（12枚の鏡うつし）。切り離された部分は落ちる。繊細さ＝周長/√面積×10。完成した結晶が雪になって降る（次回タイトルでも）。練習は7色から選べる |
 
-試作のまま残しているもの：`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
+試作のまま残しているもの：`proto/mochichain`（もちっこ ぷにぷに連鎖、12/5試作。1タップ連鎖・回数制限なし。サンタ=プレゼント3個落とす、トナカイ=速い・横一線、プレゼント=ぷに玉1.5倍、金=5点、全消し+20点。連鎖が1フレームで広がるバグは `blasts.slice()` で修正済み。ソースは public 直書き）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
 
 ## ゲーム作りのノウハウ
 - **ウケた路線**：暗い背景に光るもの（連鎖花火・万華鏡）、遊んだあとに絵が残るもの（ペンキ）、オリジナルキャラ「もちっこ」（`mochi_draw.js` の `PERSONAS` にスタンプ16種の顔と小物）
@@ -75,6 +75,7 @@
 - この環境から Typefully の画像アップロード（S3）は通らない → 画像・動画はユーザーに送って添付してもらう
 - 文字数は加重280まで（日本語は1文字=2）
 - 未整理：エラー下書き 12174010
+- もちっこ ぷにぷに連鎖の下書き 12428839（動画はユーザーが添付して公開）
 - ポンポン・クリスマスツリーの下書き 12404850（動画 reel_xmastree.mp4 を添付・公開はユーザー）
 - 雪の結晶カット：12380269 は 20:57 に公開済み（声なし動画）。ずんだもん動画版の下書き 12381115（同じ文の連投はXで弾かれやすいので文を変えた）
 ### note（tukimori1234）
@@ -89,7 +90,7 @@
 - Windsor.ai for Social Media コネクタで投稿（2つ目のアカウント）。**投稿前に必ず連携アカウントを確認してユーザーに見せる**
 - 動画は公開URLで渡す → `public/media/` に置く（このリポジトリに push すればURLになる）
 - **ユーザーが「インスタに投稿して」と言ったら（動画・画像付き）、動画/画像の作成 → `public/media/` に置いて push → 投稿文作成 → 連携アカウントを見せてOKをもらう → 投稿、まで自動で進める**。URLを置く作業をユーザーに頼まない
-- 投稿済み：光の万華鏡（reel_kaleido.mp4）、もちっこスタンプ使用例（reel_mochikko_stamps.mp4）、もちっこ動くスタンプ＋ずんだもん音声（reel_mochikko_anime.mp4、動くスタンプは未承認のため削除希望→Windsorに削除権限がなくアプリから手動削除を案内）、もちっこ敬語スタンプ＋ずんだもん（reel_mochikko_keigo.mp4）、ポンポン・クリスマスツリー（reel_xmastree.mp4・ずんだもん＋鈴、2026-12-04）
+- 投稿済み：光の万華鏡（reel_kaleido.mp4）、もちっこスタンプ使用例（reel_mochikko_stamps.mp4）、もちっこ動くスタンプ＋ずんだもん音声（reel_mochikko_anime.mp4、動くスタンプは未承認のため削除希望→Windsorに削除権限がなくアプリから手動削除を案内）、もちっこ敬語スタンプ＋ずんだもん（reel_mochikko_keigo.mp4）、ポンポン・クリスマスツリー（reel_xmastree.mp4・ずんだもん＋鈴、2026-12-04）、もちっこ ぷにぷに連鎖（reel_mochichain.mp4・ずんだもん、2026-12-05、media id 18145492717718138）
 - Windsor経由のInstagramは削除不可（instagram_manage_contents 権限なし。Facebook経由で再接続すれば可能）
 - ずんだもん音声：VOICEVOX core 0.17.1 の Python wheel・onnxruntime・0.vvm・open_jtalk辞書を GitHub Releases から取得（`tools/voice/tts.py`、ずんだもんノーマル style 3、speed 1.1）。自動モードだと実行が止められるので、ユーザーに「手動」モードにしてもらってから実行。投稿文に「VOICEVOX:ずんだもん」のクレジット必須
 - push直後は Cloudflare の反映前で Instagram がエラーになることがある → 2分ほど待って再実行、雪の結晶カット（reel_snowflake.mp4・ずんだもん音声入り、2026-12-03）
