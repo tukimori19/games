@@ -274,7 +274,7 @@
       if (m.y > H - m.r) { m.y = H - m.r; m.vy = -Math.abs(m.vy); }
     }
     // ぷに玉
-    for (const b of blasts) {
+    for (const b of blasts.slice()) { // 今のフレームで生まれたぷに玉は次のフレームから
       if (b.delay > 0) { b.delay -= dt; continue; }
       b.t += dt;
       if (b.t < 14) b.r += (b.max - b.r) * 0.25 * dt;
@@ -283,7 +283,7 @@
     }
     blasts = blasts.filter(b => b.delay > 0 || b.r > 2);
     // トナカイの横一線
-    for (const l of lines) {
+    for (const l of lines.slice()) {
       l.t += dt;
       if (l.len < TUNE.reindeerLine) l.len = Math.min(TUNE.reindeerLine, l.len + 12 * dt);
       if (l.t < 40) hitTest(m => Math.abs(m.y - l.y) < TUNE.reindeerHalf + m.r * 0.6 && Math.abs(m.x - l.x) < l.len + m.r * 0.5);
