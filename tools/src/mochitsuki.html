@@ -126,7 +126,7 @@ function hitFx(perf,add,early){sq=1;shake=perf?6:3;comboPop=1;
   judge={s:perf?'PERFECT!':'GOOD',c:perf?'#ff9a00':'#e8412f',t:0,sub:perf?'ぺったん！ +'+add:early+'  +'+add,big:perf};
   if(perf)bursts.push({t:0,c:'#ffcf3d'});
   if(combo%10===0){flash(combo+'コンボ！ ×'+mult(combo).toFixed(1),'#e8412f');comboSnd();confetti(24)}
-  const s=stageOf(mw);if(s>stage){stage=s;setTimeout(()=>{flash(STAGES[s][1]+'に成長！','#ff7a00');evoT=1.4;stageSnd();confetti(40);sq=-.6;bursts.push({t:0,c:'#ff7aa2',big:1})},120)}
+  const s=stageOf(mw);if(s>stage){stage=s;setTimeout(()=>{evoT=1.4;stageSnd();confetti(40);sq=-.6;bursts.push({t:0,c:'#ff7aa2',big:1})},120)}
   for(let i=0;i<(perf?14:7);i++){const a=-Math.PI*(.1+Math.random()*.8),sp=120+Math.random()*260;parts.push({x:CX+(Math.random()-.5)*mw*.6,y:BASEY-mw*.75,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:0,L:.5+Math.random()*.4,r:4+Math.random()*7,c:TH.part})}}
 function confetti(n){const C=['#e8412f','#ffcf3d','#5bb8e8','#7dcf5b','#ff7aa2'];for(let i=0;i<n;i++){const a=-Math.PI*(.15+Math.random()*.7),sp=300+Math.random()*400;parts.push({x:CX,y:BASEY-mw*.9,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,l:0,L:1+Math.random()*.6,r:5,c:C[i%5],sq:1,rot:Math.random()*7})}}
 // ---- 更新 ----
