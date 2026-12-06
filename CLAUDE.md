@@ -97,7 +97,7 @@
 - もちっこLINEスタンプ「もちっこ｜のびる・ふくらむ毎日スタンプ」 https://line.me/S/sticker/38395355 。スタンプ画像の素材は未収録（ユーザーの16個プレビュー画像から切り出して使った）
 - 投稿時は `thumb_offset`（ミリ秒）か `cover_url` でサムネの場面を指定する（指定しないと最初のフレーム＝無地背景がサムネになる）
 - プロフィールのリンク欄にゲーム広場とLINEスタンプの2つを登録済み
-- **リールはテンプレートで作る**：`tools/reel/`（`rec_<game>.py` で自動プレイ録画 → ずんだもん音声 → `compose.py <設定>.json` で字幕・効果音・声を合成）。手順は `tools/reel/README.md`。`page.clock.pause_at()` は秒で渡す（ミリ秒だと日付が壊れる）。連鎖花火のリール reel_hanabi.mp4（2026-12-06作成・未投稿）
+- **リールはテンプレートで作る**：`tools/reel/`（`rec_<game>.py` で自動プレイ録画 → ずんだもん音声 → `compose.py <設定>.json` で字幕・効果音・声を合成）。手順は `tools/reel/README.md`。`page.clock.pause_at()` は秒で渡す（ミリ秒だと日付が壊れる）。連鎖花火のリール reel_hanabi.mp4（2026-12-06 Instagram投稿済み、media id 17938671450420321）
 - **ずんだもん音声（2026-12-06〜）**：ユーザーのミニPCの Docker で VOICEVOX エンジンが常時動き、n8n の Webhook `POST localhost:5678/webhook/zunda`（`{"text","name"}`）で `C:\Users\Satoshi\Documents\AI-Automation\voice\<name>.wav` に保存される。内蔵ブラウザの n8n タブから javascript_tool で fetch → `device_stage_files` で取り込む。詳しくは `tools/reel/README.md`。旧方式（VOICEVOXアプリの画面操作・コンテナでの VOICEVOX core）は使わない。**内蔵ブラウザのダウンロードで音声を渡さない**（保存ダイアログが毎回ユーザーの画面に出る）。投稿文と動画に「VOICEVOX:ずんだもん」のクレジット必須
 - リールは 1080×1920：PIL でタイトル入りの背景を作り、ffmpeg で動画を重ねる。投稿文には「プロフィールのリンクから遊べます」（投稿内のURLは押せない）
 
