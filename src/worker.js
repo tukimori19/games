@@ -26,6 +26,10 @@ async function init(db) {
       score INTEGER, ref TEXT, country TEXT, dev TEXT, vid TEXT)`),
     db.prepare('CREATE INDEX IF NOT EXISTS idx_events_day ON events(day, type, game)'),
   ]);
+  // 再訪フラグの列（後から追加）。既にある場合はエラーになるので無視する
+  for (const col of ['rv', 'rg']) {
+    try { await db.prepare(`ALTER TABLE events ADD COLUMN ${col} INTEGER`).run(); } catch {}
+  }
   ready = true;
 }
 
@@ -41,6 +45,8 @@ async function collect(req, env, ctx, url) {
   const t = String(b.t || ''), g = String(b.g || '');
   if (!TYPES.has(t) || !GAME_RE.test(g)) return ok;
   const s = Number.isFinite(+b.s) && b.s != null ? Math.max(0, Math.min(1e7, Math.round(+b.s))) : null;
+  const flag = (v) => (t === 'view' && (v === 0 || v === 1) ? v : null); // 再訪フラグ（閲覧イベントのみ）
+  const rv = flag(b.rv), rg = flag(b.rg);
   let ref = '';
   try { const h = new URL(String(b.r || '')).hostname; if (h && h !== url.hostname) ref = h.slice(0, 60); } catch {}
   const now = Date.now(), day = jstDay(now);
@@ -50,8 +56,8 @@ async function collect(req, env, ctx, url) {
   const vid = (await sha(ip + '|' + ua + '|' + day + '|' + (env.ADMIN_KEY || ''))).slice(0, 16);
   const job = (async () => {
     await init(env.DB);
-    await env.DB.prepare('INSERT INTO events (ts,day,type,game,score,ref,country,dev,vid) VALUES (?,?,?,?,?,?,?,?,?)')
-      .bind(now, day, t, g, s, ref, country, dev, vid).run();
+    await env.DB.prepare('INSERT INTO events (ts,day,type,game,score,ref,country,dev,vid,rv,rg) VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+      .bind(now, day, t, g, s, ref, country, dev, vid, rv, rg).run();
     if (Math.random() < 0.01) await env.DB.prepare('DELETE FROM events WHERE ts < ?').bind(now - 400 * 86400e3).run();
   })().catch(() => {});
   ctx.waitUntil(job);
@@ -73,18 +79,26 @@ async function stats(req, env, url) {
   await init(env.DB);
   const days = Math.max(1, Math.min(365, parseInt(url.searchParams.get('days') || '30', 10) || 30));
   const from = jstDay(Date.now() - (days - 1) * 86400e3);
-  const q = (sql) => env.DB.prepare(sql).bind(from).all().then((r) => r.results || []);
-  const [daily, games, refs, countries, devices] = await Promise.all([
-    q(`SELECT day, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, SUM(type='share') shares
+  const from7 = jstDay(Date.now() - 6 * 86400e3);
+  const q = (sql, f = from) => env.DB.prepare(sql).bind(f).all().then((r) => r.results || []);
+  // 再訪：mv=再訪フラグ付きで計測できた訪問者、rvis=そのうち前日以前にも来ていた訪問者（いずれも日ごとの匿名ユニーク）
+  const [daily, games, refs, countries, devices, recent, first] = await Promise.all([
+    q(`SELECT day, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, SUM(type='share') shares,
+       COUNT(DISTINCT CASE WHEN type='view' AND rv IS NOT NULL THEN vid END) mv, COUNT(DISTINCT CASE WHEN type='view' AND rv=1 THEN vid END) rvis
        FROM events WHERE day>=? GROUP BY day ORDER BY day`),
     q(`SELECT game, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, SUM(type='share') shares,
-       SUM(type='score') rounds, AVG(CASE WHEN type='score' THEN score END) avg_score, MAX(CASE WHEN type='score' THEN score END) max_score
+       SUM(type='score') rounds, AVG(CASE WHEN type='score' THEN score END) avg_score, MAX(CASE WHEN type='score' THEN score END) max_score,
+       COUNT(DISTINCT CASE WHEN type='view' AND rg IS NOT NULL THEN day||vid END) mv, COUNT(DISTINCT CASE WHEN type='view' AND rg=1 THEN day||vid END) rvis
        FROM events WHERE day>=? GROUP BY game ORDER BY views DESC`),
     q(`SELECT COALESCE(NULLIF(ref,''),'(直接・不明)') name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY name ORDER BY n DESC LIMIT 10`),
     q(`SELECT country name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY country ORDER BY n DESC LIMIT 10`),
     q(`SELECT dev name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY dev ORDER BY n DESC`),
+    // 改良候補の判定用：直近7日の数字（表示期間の切替に関係なく固定）
+    q(`SELECT game, SUM(type='view') views, SUM(type='play') plays FROM events WHERE day>=? GROUP BY game`, from7),
+    // 各ページの最初の記録日（公開日の目安）
+    env.DB.prepare('SELECT game, MIN(day) first_day FROM events GROUP BY game').all().then((r) => r.results || []),
   ]);
-  return json({ days, from, today: jstDay(Date.now()), daily, games, refs, countries, devices });
+  return json({ days, from, today: jstDay(Date.now()), daily, games, refs, countries, devices, recent, first });
 }
 
 export default {
