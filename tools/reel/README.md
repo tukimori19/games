@@ -31,3 +31,9 @@
 ## 4. 投稿
 - できた mp4 を `public/media/` に置いて push → Instagram（Windsor.ai）／X（Typefully の下書き）へ。CLAUDE.md の「宣伝」を参照
 - 投稿文に「VOICEVOX:ずんだもん」のクレジット必須
+
+## メモ（もちっこ もちつき・2026-12-06）
+- Python の Playwright が無い環境では Node 版で録画：`node tools/reel/rec_mochitsuki.js`（作業フォルダで実行、出力は同じ frames/ と events.json）
+- ゲーム音は録画に入らないので、Web Audio の合成音は `synth_mochitsuki.py` で events.json から作り直して `game.wav` に → 設定JSONの `"bgm": {"path": "game.wav", "gain": 0.45}` で下に敷く
+- 声は n8n で `name` を `mt1`… のように付けて作り、取り込んだあと `voice/z1.wav`… にリネーム
+- 日本語フォントは NotoSansCJK-Black が無ければ Bold を使う（`apt-get install fonts-noto-cjk`）

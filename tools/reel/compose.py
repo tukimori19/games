@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1080, 1920, 30
 FB = '/usr/share/fonts/opentype/noto/NotoSansCJK-Black.ttc'
+if not os.path.exists(FB): FB = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'   # Black が無い環境（apt の fonts-noto-cjk は Bold まで）
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # リポジトリの場所
 def F(s): return ImageFont.truetype(FB, s, index=0)
 def ease(x): x = max(0, min(1, x)); return 1 - (1 - x) ** 3
@@ -89,6 +90,8 @@ if sfx:
             add(LA, x[0], 0.5); add(BO[0:int((sl - .15) * SR)], x[0] + LD - 0.03, 0.55); lastb = x[0] + LD
         elif x[1] == 'boom' and x[0] - lastb >= 0.09:
             idx = random.randrange(nsl); add(BO[int(idx * sl * SR):int((idx * sl + sl - .15) * SR)], x[0], 0.28); lastb = x[0]
+bgm = cfg.get('bgm')   # {"path": "game.wav", "gain": 0.5} ゲーム音を下に敷く（任意）
+if bgm: add(load(bgm['path']), bgm.get('at', 0), bgm.get('gain', 0.5))
 for i in range(len(LINES)): add(load(f'voice/z{i + 1}.wav'), S[i], 1.5)
 pk = np.abs(mix).max()
 if pk > 0.97: mix = mix / pk * 0.97
