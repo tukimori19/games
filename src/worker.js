@@ -83,10 +83,10 @@ async function stats(req, env, url) {
   const q = (sql, f = from) => env.DB.prepare(sql).bind(f).all().then((r) => r.results || []);
   // 再訪：mv=再訪フラグ付きで計測できた訪問者、rvis=そのうち前日以前にも来ていた訪問者（いずれも日ごとの匿名ユニーク）
   const [daily, games, refs, countries, devices, recent, first] = await Promise.all([
-    q(`SELECT day, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, SUM(type='share') shares,
+    q(`SELECT day, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, COUNT(DISTINCT CASE WHEN type='play' THEN vid END) players, SUM(type='share') shares,
        COUNT(DISTINCT CASE WHEN type='view' AND rv IS NOT NULL THEN vid END) mv, COUNT(DISTINCT CASE WHEN type='view' AND rv=1 THEN vid END) rvis
        FROM events WHERE day>=? GROUP BY day ORDER BY day`),
-    q(`SELECT game, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, SUM(type='share') shares,
+    q(`SELECT game, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, COUNT(DISTINCT CASE WHEN type='play' THEN vid END) players, SUM(type='share') shares,
        SUM(type='score') rounds, AVG(CASE WHEN type='score' THEN score END) avg_score, MAX(CASE WHEN type='score' THEN score END) max_score,
        COUNT(DISTINCT CASE WHEN type='view' AND rg IS NOT NULL THEN day||vid END) mv, COUNT(DISTINCT CASE WHEN type='view' AND rg=1 THEN day||vid END) rvis
        FROM events WHERE day>=? GROUP BY game ORDER BY views DESC`),
@@ -94,7 +94,7 @@ async function stats(req, env, url) {
     q(`SELECT country name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY country ORDER BY n DESC LIMIT 10`),
     q(`SELECT dev name, COUNT(*) n FROM events WHERE type='view' AND day>=? GROUP BY dev ORDER BY n DESC`),
     // 改良候補の判定用：直近7日の数字（表示期間の切替に関係なく固定）
-    q(`SELECT game, SUM(type='view') views, SUM(type='play') plays FROM events WHERE day>=? GROUP BY game`, from7),
+    q(`SELECT game, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, COUNT(DISTINCT CASE WHEN type='play' THEN vid END) players FROM events WHERE day>=? GROUP BY game`, from7),
     // 各ページの最初の記録日（公開日の目安）
     env.DB.prepare('SELECT game, MIN(day) first_day FROM events GROUP BY game').all().then((r) => r.results || []),
   ]);

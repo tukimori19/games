@@ -202,7 +202,7 @@ main{max-width:1080px;margin:0 auto;padding:16px;padding-bottom:max(32px,env(saf
       <div class="sec-h"><h2>ゲーム別</h2><span id="gcount"></span></div>
       <div class="tools">
         <div class="seg" id="sort" role="group" aria-label="並べ替え">
-          <button data-k="plays" aria-pressed="true">プレイ</button><button data-k="prate" aria-pressed="false">プレイ率</button><button data-k="rrate" aria-pressed="false">再訪率</button><button data-k="visitors" aria-pressed="false">訪問者</button>
+          <button data-k="players" aria-pressed="true">遊んだ人</button><button data-k="prate" aria-pressed="false">プレイ率</button><button data-k="rrate" aria-pressed="false">再訪率</button><button data-k="visitors" aria-pressed="false">訪問者</button>
         </div>
       </div>
       <div class="glist" id="games"></div>
@@ -216,7 +216,7 @@ main{max-width:1080px;margin:0 auto;padding:16px;padding-bottom:max(32px,env(saf
 
     <p class="note">
       訪問者は「その日ごとの匿名ユニーク数」です。再訪率は、端末に保存した「最後に来た日」をもとに、前日以前にも来ていた訪問者の割合です（個人を識別するIDやCookie・IPアドレスは保存しません）。再訪率は計測を始めた日以降のデータだけで計算します。ボットは除外しています。<br>
-      改良候補のルール：直近7日のプレイ数1位（公開3日以内は除く）。ただし直近7日の表示が20以上でプレイ率30%未満のゲームがあれば、そちらを優先します。
+      改良候補のルール：直近7日の「遊んだ人」1位（公開3日以内は除く）。ただし直近7日の表示が20以上でプレイ率（遊んだ人÷訪問者）30%未満のゲームがあれば、そちらを優先します。
     </p>
   </main>
 </div>
@@ -225,7 +225,7 @@ main{max-width:1080px;margin:0 auto;padding:16px;padding-bottom:max(32px,env(saf
 const $=id=>document.getElementById(id);
 const NAMES={hub:'ホーム（ハブ）',sushi:'お寿司キャラ合体パズル',onestroke:'一筆書きパズル',blackhole:'ブラックホール・スイーパー',mirrorcut:'ミラー・カット',gravityseesaw:'グラビティ・シーソー',hanabi:'連鎖花火',mochitower:'もちもちタワー',paint:'ペンキ爆弾アート',kaleido:'光の万華鏡',snowflake:'雪の結晶カット',xmastree:'ポンポン・クリスマスツリー',mochichain:'もちっこ ぷにぷに連鎖',mochitsuki:'もちっこ もちつき'};
 const RULE={lowRate:.3,minViews:20,freshDays:3};
-let days=30,key='',sortKey='plays',last=null;
+let days=30,key='',sortKey='players',last=null;
 try{key=localStorage.getItem('adm_key')||''}catch(e){}
 
 /* ---------- helpers ---------- */
@@ -259,7 +259,7 @@ function series(d){
   const list=[];
   for(let i=d.days-1;i>=0;i--){
     const t=new Date(new Date(d.today+'T00:00:00Z').getTime()-i*864e5).toISOString().slice(0,10);
-    list.push(Object.assign({day:t,views:0,visitors:0,plays:0,shares:0,mv:0,rvis:0},map[t]||{}));
+    list.push(Object.assign({day:t,views:0,visitors:0,plays:0,players:0,shares:0,mv:0,rvis:0},map[t]||{}));
   }
   return list;
 }
@@ -267,11 +267,11 @@ function gamesData(d){
   const first={};(d.first||[]).forEach(x=>first[x.game]=x.first_day);
   const rec={};(d.recent||[]).forEach(x=>rec[x.game]=x);
   return d.games.filter(g=>g.game!=='hub').map(g=>{
-    const r=rec[g.game]||{views:0,plays:0};
+    const r=rec[g.game]||{views:0,visitors:0,plays:0,players:0};
     const age=first[g.game]?dayDiff(first[g.game],d.today):null;
     return Object.assign({},g,{
-      prate:pct(g.plays,g.views),rrate:g.mv?pct(g.rvis,g.mv):null,
-      p7:r.plays||0,v7:r.views||0,prate7:pct(r.plays,r.views),age,fresh:age!=null&&age<RULE.freshDays
+      players:g.players||0,prate:pct(g.players,g.visitors),rrate:g.mv?pct(g.rvis,g.mv):null,
+      p7:r.players||0,v7:r.views||0,prate7:pct(r.players,r.visitors),age,fresh:age!=null&&age<RULE.freshDays
     });
   });
 }
@@ -291,8 +291,8 @@ function render(d){
   const mv=sum('mv'),rv=sum('rvis');
   renderKpis([
     {l:'訪問者',v:fmt(sum('visitors')),k:'visitors',t:td.visitors,y:yd.visitors,list},
-    {l:'プレイ開始',v:fmt(sum('plays')),k:'plays',t:td.plays,y:yd.plays,list},
-    {l:'プレイ率',v:fpct(pct(sum('plays'),sum('views'))),u:'%',s:'プレイ ÷ ページ表示'},
+    {l:'遊んだ人',v:fmt(sum('players')),k:'players',t:td.players,y:yd.players,list},
+    {l:'プレイ率',v:fpct(pct(sum('players'),sum('visitors'))),u:'%',s:'遊んだ人 ÷ 訪問者'},
     {l:'再訪率',v:mv?fpct(pct(rv,mv)):'–',u:mv?'%':'',s:mv?fmt(rv)+' / '+fmt(mv)+' 人（日別）':'計測を始めたばかりです',k:'rr',list:list.map(x=>({day:x.day,rr:x.mv?x.rvis/x.mv*100:null}))},
     {l:'シェア',v:fmt(sum('shares')),k:'shares',t:td.shares,y:yd.shares,list}
   ]);
@@ -313,10 +313,10 @@ function renderInsight(c){
     el('h3',null,name),
     el('p',null,c.type==='low'
       ?'表示は多いのに、遊ばずに帰る人が多いゲームです。タイトル画面やルール説明を直すと伸びやすいです。'
-      :'直近7日でいちばん遊ばれています。ステージ追加やもちっこの新しい表情で、さらに再訪を増やせます。')
+      :'直近7日でいちばん多くの人に遊ばれています。ステージ追加やもちっこの新しい表情で、さらに再訪を増やせます。')
   );
   const p=el('div','pills');
-  [['7日のプレイ',fmt(g.p7)],['7日の表示',fmt(g.v7)],['プレイ率',fpct(g.prate7)+'%'],['再訪率',g.rrate==null?'–':fpct(g.rrate)+'%']].forEach(([a,b])=>{const s=el('span','pill',a);s.append(el('b','num',b));p.append(s)});
+  [['7日の遊んだ人',fmt(g.p7)],['7日の表示',fmt(g.v7)],['プレイ率',fpct(g.prate7)+'%'],['再訪率',g.rrate==null?'–':fpct(g.rrate)+'%']].forEach(([a,b])=>{const s=el('span','pill',a);s.append(el('b','num',b));p.append(s)});
   box.append(p);
 }
 
@@ -397,10 +397,10 @@ function renderGames(gs,cand){
   if(!gs.length){box.append(el('div','empty','まだデータがありません'));return}
   const head=el('div','ghead');
   // スマホでは「プレイ・プレイ率・再訪率」の3列、PCでは全列（ex=PCのみ）
-  [['ゲーム'],['訪問者','ex'],['プレイ'],['プレイ率'],['再訪率'],['平均点','ex'],['シェア','ex']].forEach(([t,c])=>head.append(el('div',c||null,t)));
+  [['ゲーム'],['訪問者','ex'],['遊んだ人'],['プレイ率'],['再訪率'],['平均点','ex'],['シェア','ex']].forEach(([t,c])=>head.append(el('div',c||null,t)));
   box.append(head);
   const v=x=>x==null?-1:x;
-  const sorted=gs.slice().sort((a,b)=>v(b[sortKey])-v(a[sortKey])||b.plays-a.plays);
+  const sorted=gs.slice().sort((a,b)=>v(b[sortKey])-v(a[sortKey])||b.players-a.players);
   sorted.forEach(g=>{
     const row=el('div','grow');
     const n=el('div','n');n.append(el('b',null,NAMES[g.game]||g.game));
@@ -412,7 +412,7 @@ function renderGames(gs,cand){
     n.append(meta);row.append(n);
     const cell=(txt,sub,cls)=>{const c=el('div','cell num'+(cls?' '+cls:''),txt);if(sub)c.append(el('small',null,sub));return c};
     row.append(cell(fmt(g.visitors),null,'ex'));
-    row.append(cell(fmt(g.plays)));
+    row.append(cell(fmt(g.players),g.plays!==g.players?fmt(g.plays)+'回':null));
     const pr=cell(g.prate==null?'–':fpct(g.prate)+'%');const bar=el('div','rate');const bi=el('i');bi.style.width=Math.min(100,(g.prate||0)*100)+'%';bar.append(bi);pr.append(bar);row.append(pr);
     row.append(cell(g.rrate==null?'–':fpct(g.rrate)+'%',g.mv?fmt(g.rvis)+'/'+fmt(g.mv):null));
     row.append(cell(g.rounds?fmt(g.avg_score):'–',null,'ex'));
