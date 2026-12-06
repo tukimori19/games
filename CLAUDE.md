@@ -9,7 +9,7 @@
 - ハブ `public/index.html`：`<!-- /GAMES -->` の直前にカードを追加（`<img src="./<slug>/thumb.jpg">` 付き）。最後のカードに自動で NEW。日替わり「今日のおすすめ」は一覧から重複を外す
 - `public/kit.js` の `GAMES` 配列にも追加（結果画面の「ほかのゲームも遊ぶ」・おすすめの候補）
 - `public/admin/index.html` の `NAMES` に `slug:'表示名'` を追加
-- コミットの author は `tukimori19`、push は `git -c push.negotiate=true push origin main`
+- コミットの author は `tukimori19`、push は `git -c push.negotiate=true push origin main`（Claude Code の環境では作業ブランチ→PR→自分でマージ。試作も本番もマージ任せてOKとユーザー確認済み）
 
 ## 計測（Cloudflare Worker `src/worker.js` ＋ D1 `games-analytics`）
 - `track.js` が閲覧・初回操作・Xシェアを自動で数える。スコアを送るゲームは `<script>window.__trackManual=true;</script>` を track.js の前に置き、開始時 `track('play')`、終了時 `track('score',n)`
@@ -54,8 +54,9 @@
 | xmastree | ポンポン・クリスマスツリー | ボタンで飾りがツリーへ飛んでポン、💡でライトが巻きつく→点灯→スノードーム（振る・こすると雪）。完成時に鈴（/sounds/xmas_bell.mp3、ユーザー提供、音量0.3）。映え度＝数・種類・色・散らばり・ライト。`tools/src/xmas_core.html` を `tools/gen_xmas.py` で3つに書き出す（試作 proto/xmaslight・proto/xmasdome も残置） |
 | snowflake | 雪の結晶カット | くさび形の紙を20秒切って広げる（12枚の鏡うつし）。切り離された部分は落ちる。繊細さ＝周長/√面積×10。完成した結晶が雪になって降る（次回タイトルでも）。練習は7色から選べる |
 | mochichain | もちっこ ぷにぷに連鎖 | 1タップ連鎖・回数制限なし（12/5公開）。サンタ=プレゼント3個落とす、トナカイ=速い・横一線、プレゼント=ぷに玉1.5倍、金=5点、全消し+20点。public 直書き（Kit 不使用・独自の結果画面）。連鎖が1フレームで広がるバグは `blasts.slice()` で修正済み。テスト `tools/test/test_mochichain.py` |
+| mochitsuki | もちっこ もちつき | 縮む輪っかに合わせてタップするリズムゲーム、15秒（12/6公開）。PERFECT/GOOD/MISS・コンボ倍率（最大×2）・ミスはコンボリセットのみ。成長7段階（ちびもち〜でかもち）はゲーム中は大きくなるだけ、終了時に段階の姿＋結果画面に成長図鑑。曜日テーマ7種（木曜だけ高速）。BGMは太鼓＋三味線ふうの合成。OGPは `__mt.og()` で描画。`proto/mochitsuki` は本番への転送ページ |
 
-試作のまま残しているもの：`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
+試作のまま残しているもの：`proto/oneshot`（ネオン・ワンショット）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
 
 ## ゲーム作りのノウハウ
 - **ウケた路線**：暗い背景に光るもの（連鎖花火・万華鏡）、遊んだあとに絵が残るもの（ペンキ）、オリジナルキャラ「もちっこ」（`mochi_draw.js` の `PERSONAS` にスタンプ16種の顔と小物）

@@ -14,6 +14,7 @@
     { id: 'kaleido', name: '光の万華鏡', icon: '🔮', tag: 'なぞるだけで光の模様' },
     { id: 'snowflake', name: '雪の結晶カット', icon: '❄️', tag: '切って広げて雪の結晶' },
     { id: 'mochichain', name: 'もちっこ ぷにぷに連鎖', icon: '🎅', tag: '1タップで大連鎖' },
+    { id: 'mochitsuki', name: 'もちっこ もちつき', icon: '🍡', tag: 'リズムでぺったん、もちっこを育てる' },
     { id: 'xmastree', name: 'ポンポン・クリスマスツリー', icon: '🎄', tag: '押すだけでツリーが完成' }
   ];
   var RANKS = [['D', 0], ['C', .2], ['B', .4], ['A', .6], ['S', .8], ['SS', 1]];
