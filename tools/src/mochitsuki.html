@@ -3,8 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="robots" content="noindex">
-<title>もちっこ もちつき（試作）| ひまつぶしゲーム広場</title>
+<title>もちっこ もちつき | ひまつぶしゲーム広場</title>
+<meta name="description" content="リズムに合わせてタップするだけ！ ぺったんぺったん、上手につくほどもちっこが7段階に育つ。曜日ごとにテーマが変わる15秒勝負">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="もちっこ もちつき｜ぺったんで育てよう">
+<meta property="og:description" content="リズムに合わせてタップするだけ！ ぺったんぺったん、上手につくほどもちっこが7段階に育つ。曜日ごとにテーマが変わる15秒勝負">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/mochitsuki/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/mochitsuki/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="もちっこ もちつき｜ぺったんで育てよう">
+<meta name="twitter:description" content="リズムに合わせてタップするだけ！ ぺったんぺったん、上手につくほどもちっこが7段階に育つ。曜日ごとにテーマが変わる15秒勝負">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/mochitsuki/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
 <script src="/kit.js"></script>
 /*HEAD*/
 <style>html,body{background:#fff4e0}h1{color:#e8412f}.btn{background:#e8412f}#big{color:#e8412f}#msg{color:#e8412f}
@@ -21,7 +35,6 @@
 <div id="hint" class="hide">輪っかが重なった瞬間にタップ！</div>
 <button id="mute" aria-label="ミュート">🔊</button>
 <div class="ov" id="title">
-  <div class="sub">試作版</div>
   <h1>もちっこ もちつき</h1>
   <div id="theme"></div>
   <canvas id="tc" width="300" height="260" style="width:200px;height:173px"></canvas>
@@ -77,7 +90,7 @@ function plan(r){notes=[];beats=[];const sp=TH.speed||1;let t=-1.2,k=0;
     if(k>3&&r()<.07)return;
     notes.push({t:bt,j:null});if(bt>4&&r()<.12+p*.14)notes.push({t:bt+b/2,j:null})});
   let c=0;maxScore=0;for(const n of notes){c++;maxScore+=Math.round(100*mult(c))}}
-function start(m){ac();mode=m;TH=m==='daily'?THEMES[dow()]:THEMES[Math.floor(Math.random()*THEMES.length)];
+function start(m){ac();window.track&&window.track('play');mode=m;TH=m==='daily'?THEMES[dow()]:THEMES[Math.floor(Math.random()*THEMES.length)];
   plan(m==='daily'?rng(today()+'mochitsuki'):Math.random);bi=0;
   score=combo=maxCombo=nPerf=nGood=nMiss=0;elapsed=-1.3;mw=130;stage=0;sq=0;kine=0;parts=[];bursts=[];judge=null;face='dot';faceT=0;aura=0;
   state='play';$('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.remove('hide');
@@ -253,8 +266,18 @@ const bestKey=()=>'mt_best_'+today(),ALLKEY='mt_best_all';
 const getN=k=>{try{return +localStorage.getItem(k)||0}catch(e){return 0}};
 (()=>{const th=THEMES[dow()];$('theme').textContent=DAYS[dow()]+'曜日のテーマ：'+th.em+' '+th.name;
   const b=getN(bestKey()),a=getN(ALLKEY);$('todayBest').textContent=(b?'今日のベスト: '+b+'点　':'')+(a?'自己ベスト: '+a+'点':'')})();
+// OGP画像（tools から呼ぶ）
+function ogImage(){const c=document.createElement('canvas');c.width=1200;c.height=630;const x=c.getContext('2d'),th=THEMES[1];
+  x.fillStyle=th.bg;x.fillRect(0,0,1200,630);x.fillStyle=th.floor;x.fillRect(0,517,1200,113);x.strokeStyle='rgba(107,74,54,.15)';x.lineWidth=2;for(let y=529;y<630;y+=15){x.beginPath();x.moveTo(0,y);x.lineTo(1200,y);x.stroke()}
+  x.save();x.scale(.82,.82);x.translate(-40,-150);x.beginPath();x.rect(0,0,600,900);x.clip();bgDraw(x,th);x.fillStyle=th.bg;x.fillRect(0,0,600,780);usuBack(x);const tp=mochiDraw(x,230,0,'happy',{arms:'up'},th,-1);usuFront(x);kineDraw(x,.15,tp);x.restore();
+  for(let i=0;i<24;i++){x.fillStyle=i%2?'#fff':'#e8412f';x.beginPath();x.moveTo(i*50,0);x.lineTo(i*50+50,0);x.lineTo(i*50+50,64);x.quadraticCurveTo(i*50+25,78,i*50,64);x.fill()}
+  x.textAlign='center';stroked(x,'もちっこ',830,200,84,'#e8412f');stroked(x,'もちつき',830,300,104,'#e8412f');
+  stroked(x,'リズムよくぺったん！15秒で育てよう',830,370,32,'#6b4a36');
+  const e=document.createElement('canvas');e.width=700;e.height=150;evoDraw(e.getContext('2d'),700,150,6);
+  x.fillStyle='rgba(255,253,245,.9)';x.strokeStyle='#6b4a36';x.lineWidth=4;x.beginPath();x.roundRect(500,420,660,175,22);x.fill();x.stroke();x.drawImage(e,505,428,650,139);
+  return c.toDataURL('image/png')}
 const cm=()=>Math.round(mw/6);
-function finish(){state='end';endT=0;$('hint').classList.add('hide');fanfare();confetti(50);
+function finish(){state='end';window.track&&window.track('score',score);endT=0;$('hint').classList.add('hide');fanfare();confetti(50);
   setTimeout(()=>{state='over';$('hud').classList.add('hide');
     if(mode==='daily')dailyBest(bestKey(),score);
     const prevAll=getN(ALLKEY),newAll=score>prevAll;if(newAll){try{localStorage.setItem(ALLKEY,score)}catch(e){}}
@@ -273,7 +296,7 @@ function makeImage(){const W=1080,H=1350,c=document.createElement('canvas');c.wi
   stroked(x,score+'点',W/2,H-110,110,'#e8412f');
   stroked(x,'PERFECT '+nPerf+'回・最大'+maxCombo+'コンボ・'+cm()+'cm',W/2,H-52,32,'#6b4a36');
   x.font='bold 22px sans-serif';x.fillStyle='#6b4a36';x.textAlign='center';x.fillText('games.tukimori19.workers.dev',W/2,H-14);setImage(c)}
-window.__mt={get state(){return state},get notes(){return notes},get elapsed(){return elapsed},get score(){return score},get maxScore(){return maxScore},get stage(){return stage},setTheme:i=>{TH=THEMES[i]},evo:(c,w,h,r)=>evoDraw(c,w,h,r)};
+window.__mt={get state(){return state},get notes(){return notes},get elapsed(){return elapsed},get score(){return score},get maxScore(){return maxScore},get stage(){return stage},setTheme:i=>{TH=THEMES[i]},evo:(c,w,h,r)=>evoDraw(c,w,h,r),og:ogImage};
 })();
 </script>
 </body>

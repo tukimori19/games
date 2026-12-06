@@ -60,7 +60,7 @@ svg{width:100%;height:auto;display:block}
 </div>
 <script>
 const $=id=>document.getElementById(id);
-const NAMES={hub:'ホーム（ハブ）',sushi:'お寿司キャラ合体パズル',onestroke:'一筆書きパズル',blackhole:'ブラックホール・スイーパー',mirrorcut:'ミラー・カット',gravityseesaw:'グラビティ・シーソー',hanabi:'連鎖花火',mochitower:'もちもちタワー',paint:'ペンキ爆弾アート',kaleido:'光の万華鏡',snowflake:'雪の結晶カット',xmastree:'ポンポン・クリスマスツリー',mochichain:'もちっこ ぷにぷに連鎖'};
+const NAMES={hub:'ホーム（ハブ）',sushi:'お寿司キャラ合体パズル',onestroke:'一筆書きパズル',blackhole:'ブラックホール・スイーパー',mirrorcut:'ミラー・カット',gravityseesaw:'グラビティ・シーソー',hanabi:'連鎖花火',mochitower:'もちもちタワー',paint:'ペンキ爆弾アート',kaleido:'光の万華鏡',snowflake:'雪の結晶カット',xmastree:'ポンポン・クリスマスツリー',mochichain:'もちっこ ぷにぷに連鎖',mochitsuki:'もちっこ もちつき'};
 let days=30,key='';try{key=localStorage.getItem('adm_key')||''}catch(e){}
 const fmt=n=>(n==null?'-':Math.round(n).toLocaleString('ja-JP'));
 let rg=null;try{rg=new Intl.DisplayNames(['ja'],{type:'region'})}catch(e){}
