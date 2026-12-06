@@ -93,13 +93,12 @@
 - **ユーザーが「インスタに投稿して」と言ったら（動画・画像付き）、動画/画像の作成 → `public/media/` に置いて push → 投稿文作成 → 連携アカウントを見せてOKをもらう → 投稿、まで自動で進める**。URLを置く作業をユーザーに頼まない
 - 投稿済み：光の万華鏡（reel_kaleido.mp4）、もちっこスタンプ使用例（reel_mochikko_stamps.mp4）、もちっこ動くスタンプ＋ずんだもん音声（reel_mochikko_anime.mp4、動くスタンプは未承認のため削除希望→Windsorに削除権限がなくアプリから手動削除を案内）、もちっこ敬語スタンプ＋ずんだもん（reel_mochikko_keigo.mp4）、ポンポン・クリスマスツリー（reel_xmastree.mp4・ずんだもん＋鈴、2026-12-04）、もちっこ ぷにぷに連鎖（reel_mochichain.mp4・ずんだもん、2026-12-05、media id 18145492717718138）
 - Windsor経由のInstagramは削除不可（instagram_manage_contents 権限なし。Facebook経由で再接続すれば可能）
-- ずんだもん音声：VOICEVOX core 0.17.1 の Python wheel・onnxruntime・0.vvm・open_jtalk辞書を GitHub Releases から取得（`tools/voice/tts.py`、ずんだもんノーマル style 3、speed 1.1）。自動モードだと実行が止められるので、ユーザーに「手動」モードにしてもらってから実行。投稿文に「VOICEVOX:ずんだもん」のクレジット必須
 - push直後は Cloudflare の反映前で Instagram がエラーになることがある → 2分ほど待って再実行、雪の結晶カット（reel_snowflake.mp4・ずんだもん音声入り、2026-12-03）
 - もちっこLINEスタンプ「もちっこ｜のびる・ふくらむ毎日スタンプ」 https://line.me/S/sticker/38395355 。スタンプ画像の素材は未収録（ユーザーの16個プレビュー画像から切り出して使った）
 - 投稿時は `thumb_offset`（ミリ秒）か `cover_url` でサムネの場面を指定する（指定しないと最初のフレーム＝無地背景がサムネになる）
 - プロフィールのリンク欄にゲーム広場とLINEスタンプの2つを登録済み
-- リールの録画：Playwright の `page.clock`（install → goto → pause_at）でコマ送りしながらスクショ → ffmpeg（例 `tools/test/test_snowflake_rec.py`）
-- **ずんだもん音声**：ユーザーのPC（satoshi）の VOICEVOX をコンピューター操作で動かす。セリフを1行ずつ入力（＋で行追加）→ ファイル＞音声書き出し → フォルダー `C:\Users\satos\ずんだもん音声` を選ぶ（ファイルダイアログは文字入力不可、ダブルクリックで移動）→ device_stage_files で取り込み → ffmpeg の adelay で場面に合わせる。投稿文と動画に「VOICEVOX:ずんだもん」のクレジット必須。device_bash からPCの localhost（VOICEVOXエンジン）には届かない。PCのVOICEVOXは起動直後に固まることがある（画面が古いまま見える）→ ユーザーに開き直してもらうと動く。コンテナでの VOICEVOX ダウンローダー実行は自動モードの判定で止められた
+- **リールはテンプレートで作る**：`tools/reel/`（`rec_<game>.py` で自動プレイ録画 → ずんだもん音声 → `compose.py <設定>.json` で字幕・効果音・声を合成）。手順は `tools/reel/README.md`。`page.clock.pause_at()` は秒で渡す（ミリ秒だと日付が壊れる）。連鎖花火のリール reel_hanabi.mp4（2026-12-06作成・未投稿）
+- **ずんだもん音声（2026-12-06〜）**：ユーザーのミニPCの Docker で VOICEVOX エンジンが常時動き、n8n の Webhook `POST localhost:5678/webhook/zunda`（`{"text","name"}`）で `C:\Users\Satoshi\Documents\AI-Automation\voice\<name>.wav` に保存される。内蔵ブラウザの n8n タブから javascript_tool で fetch → `device_stage_files` で取り込む。詳しくは `tools/reel/README.md`。旧方式（VOICEVOXアプリの画面操作・コンテナでの VOICEVOX core）は使わない。**内蔵ブラウザのダウンロードで音声を渡さない**（保存ダイアログが毎回ユーザーの画面に出る）。投稿文と動画に「VOICEVOX:ずんだもん」のクレジット必須
 - リールは 1080×1920：PIL でタイトル入りの背景を作り、ffmpeg で動画を重ねる。投稿文には「プロフィールのリンクから遊べます」（投稿内のURLは押せない）
 
 ## もちっこLINEスタンプ

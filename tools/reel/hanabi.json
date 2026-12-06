@@ -1,0 +1,12 @@
+{
+  "out": "reel_hanabi.mp4",
+  "cta": "▶ プロフィールのリンクから遊べるよ",
+  "sfx": {"launch": "public/hanabi/launch.mp3", "booms": "public/hanabi/booms.mp3", "slice": 1.2, "n": 8},
+  "lines": [
+    {"text": "タップ1回で、\n夜空が大連鎖するのだ！", "at": 0.3},
+    {"text": "花火が花火に燃えうつって、\nどんどん広がるのだ〜！", "at": "shot1+0.9"},
+    {"text": "1日3発だけ。\n今日の夜空は、みんな同じなのだ。", "at": "shot2+0.5"},
+    {"text": "どこを狙うかが、\n腕の見せどころなのだ。", "at": "shot3+0.4"},
+    {"text": "何発つなげられるか、\n挑戦してほしいのだ！", "at": "end3+0.6"}
+  ]
+}
