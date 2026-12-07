@@ -15,6 +15,7 @@
     { id: 'snowflake', name: '雪の結晶カット', icon: '❄️', tag: '切って広げて雪の結晶' },
     { id: 'mochichain', name: 'もちっこ ぷにぷに連鎖', icon: '🎅', tag: '1タップで大連鎖' },
     { id: 'mochitsuki', name: 'もちっこ もちつき', icon: '🍡', tag: 'リズムでぺったん、もちっこを育てる' },
+    { id: 'mochistar', name: 'もちっこ 流れ星キャッチ', icon: '🌠', tag: '流れ星を集めて星座をつくる' },
     { id: 'xmastree', name: 'ポンポン・クリスマスツリー', icon: '🎄', tag: '押すだけでツリーが完成' }
   ];
   var RANKS = [['D', 0], ['C', .2], ['B', .4], ['A', .6], ['S', .8], ['SS', 1]];

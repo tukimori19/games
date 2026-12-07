@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>もちっこ 流れ星キャッチ | ひまつぶしゲーム広場</title>
+<meta name="description" content="もちっこがもち焼き網で流れ星をキャッチ！集めた星でオリオン座や北斗七星が完成。アイテムで7つの姿に変身しよう。30秒で何点とれる？">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ひまつぶしゲーム広場">
+<meta property="og:title" content="もちっこ 流れ星キャッチ｜星座をつくって7変化">
+<meta property="og:description" content="もちっこがもち焼き網で流れ星をキャッチ！集めた星でオリオン座や北斗七星が完成。アイテムで7つの姿に変身しよう。">
+<meta property="og:url" content="https://games.tukimori19.workers.dev/mochistar/">
+<meta property="og:image" content="https://games.tukimori19.workers.dev/mochistar/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="もちっこ 流れ星キャッチ｜星座をつくって7変化">
+<meta name="twitter:description" content="もちっこがもち焼き網で流れ星をキャッチ！集めた星でオリオン座や北斗七星が完成。アイテムで7つの姿に変身しよう。">
+<meta name="twitter:image" content="https://games.tukimori19.workers.dev/mochistar/og.png">
+<script>window.__trackManual=true;</script>
+<script src="/track.js" defer></script>
+<style>
+  :root { --ink:#5a4a52; --pink:#ff7aa2; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { margin:0; height:100%; overflow:hidden; background:#0b1030; font-family:"Hiragino Maru Gothic ProN","Rounded Mplus 1c","Yu Gothic",sans-serif; color:var(--ink); touch-action:none; user-select:none; -webkit-user-select:none; }
+  canvas { display:block; position:fixed; inset:0; width:100%; height:100%; }
+  #hud { position:fixed; top:0; left:0; right:0; display:flex; justify-content:space-between; align-items:center; gap:6px; padding:10px 12px; font-weight:bold; pointer-events:none; z-index:2; }
+  #hud .pill { background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:6px 12px; font-size:15px; backdrop-filter:blur(3px); white-space:nowrap; }
+  #timeHud.low { color:#ffb3c8; }
+  #combo { position:fixed; left:50%; top:47%; transform:translate(-50%,-50%) scale(1); font-size:26px; font-weight:900; color:#ffcf4d; text-shadow:0 0 12px rgba(255,207,77,.8),0 2px 0 #3a2a10; pointer-events:none; opacity:0; transition:opacity .2s, transform .12s; z-index:2; white-space:nowrap; text-align:center; }
+  #combo small { display:block; font-size:14px; color:#fff; text-shadow:0 1px 4px #000; margin-top:2px; }
+  #combo.bump { transform:translate(-50%,-50%) scale(1.2); }
+  .overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(11,16,48,.45); backdrop-filter:blur(2px); z-index:3; padding:16px; overflow-y:auto; }
+  .card { background:#fff; border-radius:24px; padding:18px 16px; max-width:350px; width:100%; text-align:center; box-shadow:0 8px 40px rgba(255,207,77,.25); margin:auto; }
+  .card h1 { font-size:23px; margin:2px 0 6px; }
+  .card h2 { font-size:20px; margin:0 0 4px; }
+  .card p { margin:5px 0; line-height:1.55; font-size:14px; }
+  .rules { text-align:left; font-size:12.5px; line-height:1.6; background:#f4f3ff; border-radius:14px; padding:7px 10px; margin:7px 0; }
+  .forms { display:grid; grid-template-columns:1fr; gap:1px; }
+  .forms div { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .forms b { color:#8a5a2a; }
+  .big { font-size:50px; font-weight:900; color:#e0a92a; margin:2px 0; line-height:1.1; }
+  .detail { font-size:13px; opacity:.8; white-space:pre-line; }
+  .dex { font-size:12.5px; background:#fff8ec; border-radius:12px; padding:6px 10px; margin:6px 0; line-height:1.6; }
+  button { font:inherit; font-weight:bold; border:none; border-radius:999px; padding:12px 20px; margin:5px 3px; font-size:16px; cursor:pointer; }
+  .primary { background:var(--pink); color:#fff; box-shadow:0 4px 0 #e05a85; }
+  .primary:active { transform:translateY(3px); box-shadow:0 1px 0 #e05a85; }
+  .sub { background:#f2eef0; color:var(--ink); }
+  .link { background:none; color:var(--ink); font-size:14px; text-decoration:underline; padding:6px 10px; }
+  .hidden { display:none !important; }
+  .small { font-size:12px; opacity:.7; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud">
+  <div class="pill">ベスト <span id="bestHud">0</span></div>
+  <div class="pill" id="timeHud">⏱ 30</div>
+  <div class="pill">スコア <span id="scoreHud">0</span></div>
+</div>
+<div id="combo"></div>
+
+<div id="start" class="overlay">
+  <div class="card">
+    <h1>もちっこ<br>流れ星キャッチ</h1>
+    <p>もちっこが頭にのせた<b>もち焼き網</b>で<br>流れ星をキャッチ！<br>指を左右に動かしてね。<br>集めた星で本物の星座を完成させよう。</p>
+    <div class="rules">
+      <div>⭐ 星 1点　🌟 金の星 5点　🪨 いん石はよけてね</div>
+      <div style="margin-top:4px"><b>アイテムで変身！</b> <span class="small">時間がたつと元に戻るよ</span></div>
+      <div class="forms" id="formList"></div>
+    </div>
+    <p class="dex" id="startDex"></p>
+    <p id="startInfo" class="small">30秒勝負！ PCは ← → キーでもOK</p>
+    <button class="primary" id="startBtn">遊ぶ</button>
+  </div>
+</div>
+
+<div id="result" class="overlay hidden">
+  <div class="card">
+    <h2 id="resTitle">結果</h2>
+    <div class="big"><span id="resScore">0</span><span style="font-size:22px">点</span></div>
+    <p class="detail" id="resDetail"></p>
+    <p id="resComment"></p>
+    <p class="dex" id="resDex"></p>
+    <p>自分のベスト：<b id="resBest">0</b>点</p>
+    <button class="primary" id="againBtn">もう1回</button>
+    <button class="sub" id="shareBtn">Xでシェア</button><br>
+    <a class="link" href="/" style="display:inline-block">ほかのゲームも遊ぶ</a>
+  </div>
+</div>
+
+<script>
+(() => {
+  // ===== 調整用の数字 =====
+  const TUNE = {
+    time: 30,              // 制限時間（秒）
+    spawnStart: 40,        // 最初の星の出る間隔（フレーム。小さいほど多い）
+    spawnEnd: 15,          // 最後の星の出る間隔
+    speedStart: 2.4,       // 最初の落ちる速さ
+    speedEnd: 4.6,         // 最後の落ちる速さ
+    goldRate: 0.08,        // 金の星の出やすさ
+    rockRate: 0.14,        // いん石の出やすさ（5秒たってから）
+    itemRate: 0.12,        // アイテムの出やすさ（2秒たってから）
+    formTime: 540,         // 変身していられる時間（フレーム, 60で1秒）
+    netWidth: 1.5,         // 焼き網の横幅（大きいほど取りやすい）
+    dizzyTime: 60,         // いん石で目が回る時間
+    comboBonusEvery: 10,   // 何コンボごとにボーナス
+    comboBonus: 5,
+  };
+
+  // ===== もちっこの7つの姿 =====
+  // size=大きさ  speed=動く速さ  net=網の大きさ  w,h=からだの形  weight=アイテムの出やすさ
+  const FORMS = [
+    { id:'chibi',      name:'ちびもち',     icon:'🌱', item:'ふたば',     size:0.72, speed:1.6,  net:0.8,  w:0.82, h:0.95, weight:1, feat:'小さくてすばやい' },
+    { id:'fukkura',    name:'ふっくらもち', icon:'☁️', item:'わたぐも',   size:0.95, speed:1.15, net:1.0,  w:1.3,  h:0.82, weight:3, feat:'星がふわ〜っとゆっくり落ちる' },
+    { id:'mochimochi', name:'もちもちもち', icon:'🍮', item:'ぷるぷるプリン', size:1.05, speed:1.0, net:1.0, wide:1.35, w:1.2, h:0.95, weight:3, feat:'焼き網が横にのび〜る' },
+    { id:'ookina',     name:'おおきなもち', icon:'🔥', item:'やる気の炎', size:1.18, speed:0.95, net:1.1,  w:1.15, h:1.0,  weight:3, feat:'コンボで点数がどんどん増える' },
+    { id:'dossiri',    name:'どっしりもち', icon:'🧂', item:'おしお',     size:1.32, speed:0.65, net:1.15, w:1.25, h:0.95, weight:2, feat:'いん石をはね返して+3点' },
+    { id:'kagami',     name:'かがみもち級', icon:'🍊', item:'みかん',     size:1.45, speed:0.55, net:1.2,  w:1.15, h:1.0,  weight:2, feat:'縁起よし！星がぜんぶ2点' },
+    { id:'deka',       name:'でかもち',     icon:'👑', item:'おうかん',   size:1.7,  speed:0.45, net:1.25, w:1.2,  h:1.05, weight:1, feat:'星を網に吸い寄せる＋2点', time:360 },
+  ];
+  const FORM = Object.fromEntries(FORMS.map((f, i) => [f.id, Object.assign(f, { no: i + 1 })]));
+
+  // ===== 本物の星座（0〜1の座標。左上が0,0） =====
+  const CONSTS = [
+    { name:'カシオペヤ座', pts:[[0,.25],[.25,.75],[.5,.4],[.75,.85],[1,.3]], edges:[[0,1],[1,2],[2,3],[3,4]] },
+    { name:'こと座',       pts:[[.3,0],[.45,.35],[.8,.42],[.68,.98],[.32,.9]], edges:[[0,1],[1,2],[2,3],[3,4],[4,1]] },
+    { name:'はくちょう座', pts:[[.5,0],[.5,.38],[.05,.22],[.95,.55],[.5,1]], edges:[[0,1],[1,2],[1,3],[1,4]] },
+    { name:'北斗七星',     pts:[[1,.2],[.97,.62],[.66,.72],[.62,.36],[.42,.3],[.21,.24],[0,.42]], edges:[[0,1],[1,2],[2,3],[3,0],[3,4],[4,5],[5,6]] },
+    { name:'オリオン座',   pts:[[.15,.05],[.8,.15],[.37,.5],[.5,.46],[.63,.42],[.25,.95],[.88,.9]], edges:[[0,1],[0,2],[1,4],[2,3],[3,4],[2,5],[4,6]] },
+    { name:'しし座',       pts:[[.72,1],[.72,.68],[.6,.47],[.68,.22],[.86,.1],[.3,.45],[0,.68],[.32,.74]], edges:[[0,1],[1,2],[2,3],[3,4],[2,5],[5,6],[6,7],[7,0]] },
+    { name:'さそり座',     pts:[[.05,0],[.12,.15],[.06,.32],[.3,.28],[.42,.48],[.48,.72],[.62,.95],[.84,.92],[.95,.72]], edges:[[0,1],[1,2],[1,3],[3,4],[4,5],[5,6],[6,7],[7,8]] },
+  ];
+  const GAME_URL = 'https://games.tukimori19.workers.dev/mochistar/';
+
+  // ===== 保存（使えない環境でも動くようにtry/catch） =====
+  const KEY = 'mochiStar_v2';
+  function load() {
+    try { const d = JSON.parse(localStorage.getItem(KEY)); if (d && typeof d.best === 'number') return Object.assign({ forms: [], signs: [] }, d); } catch(e){}
+    return { best: 0, forms: [], signs: [] };
+  }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e){} }
+  const state = load();
+
+  // ===== キャンバス =====
+  const cv = document.getElementById('c');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0, DPR = 1, R = 26, GROUND = 0;
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = innerWidth; H = innerHeight;
+    cv.width = W * DPR; cv.height = H * DPR;
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    makeSky();
+    R = Math.max(22, Math.min(40, Math.min(W, H) * 0.08));
+    GROUND = H - Math.max(34, H * 0.06);
+    mochi.x = Math.max(20, Math.min(W - 20, mochi.x || W / 2));
+    targetX = mochi.x;
+    layoutSign();
+  }
+
+  // ===== 効果音（WebAudio） =====
+  let ac = null;
+  function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); return ac; } catch(e) { return null; } }
+  function tone(f, start, dur, type, vol, slide) {
+    const a = audio(); if (!a) return;
+    try {
+      const t = a.currentTime + start, o = a.createOscillator(), g = a.createGain();
+      o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+      if (slide) o.frequency.exponentialRampToValueAtTime(f * slide, t + dur * 0.5);
+      g.gain.setValueAtTime(vol || 0.15, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch(e){}
+  }
+  const SCALE = [523, 587, 659, 784, 880, 1047, 1175, 1319, 1568, 1760];
+  function catchSound(n, gold) {
+    const f = SCALE[n % SCALE.length];
+    tone(f, 0, 0.25, 'triangle', 0.13); tone(f * 2, 0.03, 0.2, 'sine', 0.05);
+    if (gold) { tone(1568, 0.06, 0.3, 'triangle', 0.1); tone(2093, 0.12, 0.35, 'triangle', 0.08); }
+  }
+  function rockSound() { tone(160, 0, 0.35, 'sawtooth', 0.12, 0.5); }
+  function bounceSound() { tone(220, 0, 0.2, 'square', 0.08, 2.5); tone(660, 0.05, 0.2, 'triangle', 0.1); }
+  function missSound() { tone(300, 0, 0.12, 'sine', 0.05, 0.7); }
+  function signSound() { [784, 988, 1175, 1568, 1976].forEach((f, i) => tone(f, i * 0.08, 0.5, 'triangle', 0.11)); }
+  function morphSound(big) { (big ? [392, 523, 659, 784, 1047] : [1047, 784, 659]).forEach((f, i) => tone(f, i * 0.06, 0.25, 'sine', 0.1)); }
+
+  // ===== 夜空（背景の星） =====
+  let sky = [];
+  function makeSky() {
+    sky = [];
+    const n = Math.round(W * H / 4500);
+    for (let i = 0; i < n; i++) sky.push({ x: Math.random() * W, y: Math.random() * H * 0.85, r: 0.4 + Math.random() * 1.3, p: Math.random() * 6.28, s: 0.02 + Math.random() * 0.05 });
+  }
+
+  // ===== ゲームの状態 =====
+  const mochi = { x: 0, form: 'chibi', formT: 0, sc: FORM.chibi.size, phase: 0, blink: 100, happy: 0, dizzy: 0, squash: 0, vx: 0, netSwing: 0, hop: 0 };
+  let targetX = 0;
+  let stars = [], parts = [], popups = [], flyers = [], oldSigns = [];
+  let score = 0, caught = 0, combo = 0, maxCombo = 0, golds = 0, elapsed = 0;
+  let playing = false, timeLeft = 0, spawnT = 0, shake = 0, flash = 0;
+  let cur = null, filled = 0, signBag = [], doneSigns = [], formsThisGame = new Set();
+
+  function f() { return FORM[mochi.form]; }
+
+  function reset() {
+    stars = []; parts = []; popups = []; flyers = []; oldSigns = [];
+    score = 0; caught = 0; combo = 0; maxCombo = 0; golds = 0;
+    timeLeft = TUNE.time * 60; spawnT = 20; elapsed = 0;
+    mochi.dizzy = 0; mochi.happy = 0; mochi.form = 'chibi'; mochi.formT = 0;
+    doneSigns = []; formsThisGame = new Set(['chibi']); markForm('chibi');
+    // 小さい星座から出やすいように並べる
+    signBag = CONSTS.slice().sort((a, b) => a.pts.length - b.pts.length + (Math.random() - 0.5) * 5);
+    nextSign();
+    updateHud();
+  }
+
+  // ===== 星座 =====
+  function nextSign() {
+    if (!signBag.length) signBag = CONSTS.slice().sort(() => Math.random() - 0.5);
+    cur = signBag.shift(); filled = 0; layoutSign();
+  }
+  function layoutSign() {
+    if (!cur) return;
+    const top = 92, bottom = Math.min(H * 0.42, top + 260);
+    const bh = (bottom - top), bw = Math.min(W - 70, bh * 1.5);
+    const left = (W - bw) / 2;
+    cur.xy = cur.pts.map(([x, y]) => [left + x * bw, top + y * bh]);
+  }
+
+  // ===== 星を出す =====
+  function pickItem() {
+    const cands = FORMS.filter(x => x.id !== mochi.form);
+    let sum = cands.reduce((a, x) => a + x.weight, 0), r = Math.random() * sum;
+    for (const x of cands) { r -= x.weight; if (r <= 0) return x.id; }
+    return cands[0].id;
+  }
+  function spawnStar() {
+    const k = Math.min(1, elapsed / (TUNE.time * 60));
+    const sp = TUNE.speedStart + (TUNE.speedEnd - TUNE.speedStart) * k;
+    let type = 'star', item = null;
+    const r = Math.random();
+    if (elapsed > 300 && r < TUNE.rockRate) type = 'rock';
+    else if (r < TUNE.rockRate + TUNE.goldRate) type = 'gold';
+    else if (elapsed > 120 && r < TUNE.rockRate + TUNE.goldRate + TUNE.itemRate && !stars.some(s => s.type === 'item')) { type = 'item'; item = pickItem(); }
+    const x = 24 + Math.random() * (W - 48);
+    const dir = x < W / 2 ? 1 : -1;
+    const vx = type === 'item' ? dir * 0.4 : dir * (0.3 + Math.random() * 1.4) * (type === 'rock' ? 0.6 : 1);
+    const vy = type === 'item' ? 1.7 + k : sp * (type === 'gold' ? 1.15 : type === 'rock' ? 0.85 : 1) * (0.9 + Math.random() * 0.2);
+    stars.push({ x, y: -24, vx, vy, type, item,
+      r: type === 'gold' ? 13 : type === 'rock' ? 14 : type === 'item' ? 17 : 9, rot: Math.random() * 6.28, trail: [], wob: Math.random() * 6.28 });
+  }
+
+  // ===== 網の位置 =====
+  function bodySize() { const u = R * mochi.sc; return { u, w: FORM[mochi.form].w * u * 1.6, h: FORM[mochi.form].h * u * 1.45 }; }
+  // もち焼き網（頭の上に両手で持ち上げる）  hw=横幅の半分  d=奥行き
+  function netInfo() {
+    const fm = f(), { u, h } = bodySize();
+    const hw = R * TUNE.netWidth * fm.net * (fm.wide || 1) * (0.85 + mochi.sc * 0.15);
+    // 頭の上の飾り（ふたば・かがみもち・おうかん）の上にちょこんとのせる
+    const extra = fm.id === 'kagami' ? u * 1.12 : fm.id === 'deka' ? u * 0.42 : fm.id === 'chibi' ? u * 0.38 : 0;
+    const sq = mochi.squash + Math.sin(mochi.phase) * 0.03;
+    return { x: mochi.x + mochi.netSwing * 4, y: GROUND - (h + extra) * (1 - sq) - mochi.hop - 3, hw, d: Math.max(10, hw * 0.3), tilt: mochi.netSwing * 0.08 };
+  }
+
+  // ===== キャッチ =====
+  function onCatch(s, n) {
+    const fm = f();
+    if (s.type === 'rock') {
+      if (fm.id === 'dossiri') {
+        s.vy = -6; s.vx = (s.x < mochi.x ? -1 : 1) * 4; s.bounced = true;
+        score += 3; bounceSound(); shake = 5;
+        popups.push({ x: s.x, y: s.y, text: 'どすこい！+3', t: 0, color: '#ffb36b', size: 18 });
+        updateHud(); return false;
+      }
+      mochi.dizzy = TUNE.dizzyTime; combo = 0; shake = 9;
+      rockSound();
+      popups.push({ x: s.x, y: s.y, text: 'ゴツン！', t: 0, color: '#c8c8d8', size: 18 });
+      burstParts(s.x, s.y, '#9a9aaa', 12);
+      if (navigator.vibrate) { try { navigator.vibrate(60); } catch(e){} }
+      return true;
+    }
+    if (s.type === 'item') { morph(s.item); burstParts(s.x, s.y, '#fff', 14); return true; }
+
+    caught++; combo++; maxCombo = Math.max(maxCombo, combo);
+    mochi.happy = 22; mochi.squash = 0.12; mochi.hop = 7;
+    let pts = s.type === 'gold' ? 5 : 1, col = s.type === 'gold' ? '#ffcf4d' : '#fff3b0';
+    if (fm.id === 'kagami' || fm.id === 'deka') pts *= 2;
+    if (fm.id === 'ookina' && combo >= 3) pts += Math.min(4, Math.floor(combo / 3));
+    if (s.type === 'gold') { golds++; shake = 4; }
+    score += pts;
+    catchSound(combo, s.type === 'gold');
+    popups.push({ x: s.x, y: s.y - 10, text: '+' + pts + (s.type === 'gold' ? ' キラッ!' : ''), t: 0, color: col, size: s.type === 'gold' ? 20 : 15 });
+    burstParts(s.x, s.y, col, s.type === 'gold' ? 16 : 7);
+    if (navigator.vibrate) { try { navigator.vibrate(s.type === 'gold' ? 20 : 6); } catch(e){} }
+    if (combo % TUNE.comboBonusEvery === 0) { score += TUNE.comboBonus; bigText(combo + ' コンボ！ +' + TUNE.comboBonus); }
+    else if (combo >= 3) showCombo();
+    // 星座へ飛んでいく
+    if (filled < cur.pts.length) {
+      const idx = filled++;
+      flyers.push({ x: s.x, y: s.y, idx, sign: cur, t: 0, color: col });
+      if (filled >= cur.pts.length) setTimeout(() => completeSign(), 380);
+    }
+    updateHud();
+    return true;
+  }
+
+  function morph(id) {
+    const before = FORM[mochi.form].size;
+    mochi.form = id; mochi.formT = id === 'chibi' ? 0 : (FORM[id].time || TUNE.formTime);
+    mochi.squash = 0.3;
+    const fm = FORM[id];
+    morphSound(fm.size >= before);
+    bigText(fm.icon + ' ' + fm.name + ' に変身！', fm.feat);
+    flash = 0.6;
+    const { h } = bodySize();
+    burstParts(mochi.x, GROUND - h / 2, '#ffe28a', 20);
+    if (!formsThisGame.has(id)) formsThisGame.add(id);
+    markForm(id);
+  }
+  function markForm(id) { if (!state.forms.includes(id)) { state.forms.push(id); save(); } }
+
+  function burstParts(x, y, color, n) {
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * 6.28, sp = 1 + Math.random() * 3;
+      parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 1, life: 1, color });
+    }
+  }
+
+  function completeSign() {
+    if (!cur || filled < cur.pts.length) return;
+    const bonus = cur.pts.length * 2;
+    score += bonus;
+    doneSigns.push(cur.name);
+    const isNew = !state.signs.includes(cur.name);
+    if (isNew) { state.signs.push(cur.name); save(); }
+    oldSigns.push({ sign: cur, xy: cur.xy.slice(), t: 0 });
+    bigText('✨ ' + cur.name + ' 完成！ +' + bonus, isNew ? 'はじめて見つけた！' : '');
+    signSound(); flash = 1;
+    nextSign();
+    updateHud();
+  }
+
+  const comboEl = document.getElementById('combo');
+  let comboHide = 0, bumpT = 0, comboLock = 0;
+  function showCombo() {
+    if (performance.now() < comboLock) return;
+    comboEl.textContent = combo + ' コンボ';
+    comboEl.style.opacity = 1;
+    clearTimeout(comboHide); comboHide = setTimeout(() => comboEl.style.opacity = 0, 600);
+  }
+  function bigText(text, sub) {
+    comboEl.textContent = text;
+    if (sub) { const s = document.createElement('small'); s.textContent = sub; comboEl.appendChild(s); }
+    comboEl.style.opacity = 1; comboEl.classList.add('bump');
+    comboLock = performance.now() + 1300;
+    clearTimeout(bumpT); bumpT = setTimeout(() => comboEl.classList.remove('bump'), 160);
+    clearTimeout(comboHide); comboHide = setTimeout(() => comboEl.style.opacity = 0, 1500);
+  }
+  function updateHud() {
+    document.getElementById('scoreHud').textContent = score;
+    document.getElementById('bestHud').textContent = state.best;
+    const sec = Math.ceil(timeLeft / 60);
+    const th = document.getElementById('timeHud');
+    th.textContent = '⏱ ' + sec;
+    th.classList.toggle('low', playing && sec <= 5);
+  }
+
+  // ===== 操作 =====
+  let keyL = false, keyR = false;
+  function setTarget(e) { targetX = e.clientX; }
+  cv.addEventListener('pointerdown', e => { audio(); setTarget(e); });
+  cv.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' || e.buttons || e.pressure > 0) setTarget(e); });
+  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') keyL = true; if (e.key === 'ArrowRight') keyR = true; });
+  addEventListener('keyup', e => { if (e.key === 'ArrowLeft') keyL = false; if (e.key === 'ArrowRight') keyR = false; });
+
+  // ===== 更新 =====
+  function update(dt) {
+    elapsed += dt;
+    const fm = f();
+    // 大きさはなめらかに変わる
+    mochi.sc += (fm.size - mochi.sc) * Math.min(1, 0.15 * dt);
+    if (keyL) targetX = mochi.x - 60;
+    if (keyR) targetX = mochi.x + 60;
+    const half = bodySize().w / 2;
+    targetX = Math.max(half, Math.min(W - half, targetX));
+    // 動く速さ：姿ごとにちがう
+    const maxStep = (mochi.dizzy > 0 ? 2 : 13 * fm.speed) * dt;
+    let step = (targetX - mochi.x) * Math.min(1, 0.28 * fm.speed * dt);
+    step = Math.max(-maxStep, Math.min(maxStep, step));
+    mochi.vx = step; mochi.x += step;
+    mochi.netSwing += (-step * 0.06 - mochi.netSwing) * Math.min(1, 0.12 * dt);
+    if (mochi.dizzy > 0) mochi.dizzy -= dt;
+    if (mochi.happy > 0) mochi.happy -= dt;
+    mochi.squash *= Math.pow(0.85, dt);
+    mochi.hop *= Math.pow(0.8, dt);
+    if (mochi.formT > 0 && playing) {
+      mochi.formT -= dt;
+      if (mochi.formT <= 0) { morph('chibi'); }
+    }
+
+    if (playing) {
+      const k = Math.min(1, elapsed / (TUNE.time * 60));
+      spawnT -= dt;
+      if (spawnT <= 0) { spawnStar(); spawnT = TUNE.spawnStart + (TUNE.spawnEnd - TUNE.spawnStart) * k; }
+      timeLeft -= dt;
+      if (timeLeft <= 0) { timeLeft = 0; finish(); }
+      updateHudThrottled();
+    }
+
+    const net = netInfo();
+    const slow = fm.id === 'fukkura' ? 0.5 : 1;
+    const { w: bw, h: bh } = bodySize();
+    for (const s of stars) {
+      if (fm.id === 'deka' && s.type !== 'rock' && !s.bounced && s.y < net.y + 10) {
+        const dx = net.x - s.x, dy = net.y - s.y, d = Math.hypot(dx, dy) || 1;
+        s.vx += dx / d * 0.35 * dt; s.vx *= Math.pow(0.95, dt);
+      }
+      s.wob += 0.08 * dt;
+      s.x += s.vx * dt * (s.bounced ? 1 : slow); s.y += s.vy * dt * (s.bounced ? 1 : slow); s.rot += 0.08 * dt;
+      if (s.bounced) s.vy += 0.2 * dt;
+      if (!s.bounced) {
+        if (s.x < 10) { s.x = 10; s.vx = Math.abs(s.vx); }
+        if (s.x > W - 10) { s.x = W - 10; s.vx = -Math.abs(s.vx); }
+      }
+      s.trail.unshift({ x: s.x, y: s.y }); if (s.trail.length > 14) s.trail.pop();
+      if (playing && !s.bounced) {
+        // 網に入った？（いん石は網か、からだに当たる）
+        const inNet = Math.abs(s.x - net.x) < net.hw + s.r * 0.5 && s.y > net.y - net.d * 0.5 - s.r && s.y < net.y + net.d * 0.5 + 6;
+        const onBody = s.type === 'rock' && Math.abs(s.x - mochi.x) < bw / 2 + s.r * 0.5 && s.y > GROUND - bh - s.r * 0.5 && s.y < GROUND;
+        if (inNet || onBody) { if (onCatch(s)) { s.dead = true; continue; } }
+      }
+      if (s.y > H + 30 || (s.bounced && (s.y < -60 || s.x < -60 || s.x > W + 60))) {
+        s.dead = true;
+        if (playing && (s.type === 'star' || s.type === 'gold')) {
+          if (combo >= 3) popups.push({ x: s.x, y: H - 30, text: 'あっ…', t: 0, color: '#aab', size: 14 });
+          combo = 0; missSound();
+        }
+      }
+    }
+    stars = stars.filter(s => !s.dead);
+
+    for (const fl of flyers) fl.t += dt;
+    flyers = flyers.filter(fl => fl.t < 24 || fl.sign === cur);
+    for (const p of parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.06 * dt; p.life -= 0.025 * dt; }
+    parts = parts.filter(p => p.life > 0);
+    for (const p of popups) p.t += dt;
+    popups = popups.filter(p => p.t < 45);
+    for (const o of oldSigns) o.t += dt;
+    oldSigns = oldSigns.filter(o => o.t < 170);
+    if (flash > 0) flash -= 0.04 * dt;
+  }
+  let hudT = 0;
+  function updateHudThrottled() { if (++hudT % 6 === 0) updateHud(); }
+
+  // ===== 描画の道具 =====
+  function starPath(x, y, r, rot, spikes) {
+    spikes = spikes || 5;
+    ctx.beginPath();
+    for (let i = 0; i < spikes * 2; i++) {
+      const rr = i % 2 ? r * 0.45 : r, a = rot + i * Math.PI / spikes - Math.PI / 2;
+      ctx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr);
+    }
+    ctx.closePath();
+  }
+  // おもちのドーム形（原点＝下のまんなか）
+  function domePath(w, h) {
+    const rc = Math.min(w, h) * 0.18;
+    ctx.beginPath();
+    ctx.moveTo(-w / 2 + rc, 0);
+    ctx.lineTo(w / 2 - rc, 0);
+    ctx.quadraticCurveTo(w / 2, 0, w / 2, -rc);
+    ctx.bezierCurveTo(w / 2, -h * 0.78, w * 0.3, -h, 0, -h);
+    ctx.bezierCurveTo(-w * 0.3, -h, -w / 2, -h * 0.78, -w / 2, -rc);
+    ctx.quadraticCurveTo(-w / 2, 0, -w / 2 + rc, 0);
+    ctx.closePath();
+  }
+  const LINE = '#5b4636', BODY = '#fffbf2';
+
+  function drawMochi() {
+    const fm = f(), { u, w, h } = bodySize();
+    const x = mochi.x, y = GROUND;
+    const lw = Math.max(2, u * 0.1);
+    const sq = mochi.squash + Math.sin(mochi.phase) * 0.03;
+    const net = netInfo();
+
+    // 光（夜空でぼんやり）
+    const glow = ctx.createRadialGradient(x, y - h / 2, h * 0.3, x, y - h / 2, h * 1.6);
+    glow.addColorStop(0, fm.id === 'deka' ? 'rgba(255,215,120,.35)' : 'rgba(255,240,200,.18)'); glow.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y - h / 2, h * 1.6, 0, 6.28); ctx.fill();
+    // 影
+    ctx.fillStyle = 'rgba(0,0,20,.35)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, w * 0.55, u * 0.14, 0, 0, 6.28); ctx.fill();
+
+    ctx.save(); ctx.translate(x, y); ctx.scale(1 + sq, 1 - sq);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    // うしろの小物
+    if (fm.id === 'ookina') { // はちまきのしっぽ
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = LINE; ctx.lineWidth = lw * 0.8;
+      ctx.beginPath(); ctx.moveTo(w * 0.42, -h * 0.72); ctx.lineTo(w * 0.72, -h * 0.85); ctx.lineTo(w * 0.62, -h * 0.68); ctx.lineTo(w * 0.75, -h * 0.58); ctx.lineTo(w * 0.45, -h * 0.6); ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // 小さなおてて（「わーい」のポーズ。星をとると、ぴょこっと上がる）
+    ctx.fillStyle = BODY; ctx.strokeStyle = LINE; ctx.lineWidth = lw;
+    const up = mochi.happy > 0 ? 0.12 : 0, wig = Math.sin(mochi.phase * 2) * 0.12;
+    for (const sd of [-1, 1]) {
+      ctx.save();
+      ctx.translate(sd * w * 0.47, -h * (0.55 + up));
+      ctx.rotate(sd * (0.75 + up * 3 + wig));
+      ctx.beginPath(); ctx.ellipse(0, -u * 0.12, u * 0.15, u * 0.22, 0, 0, 6.28); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+    // からだ
+    domePath(w, h);
+    const g = ctx.createLinearGradient(0, -h, 0, 0);
+    g.addColorStop(0, '#ffffff'); g.addColorStop(1, BODY);
+    ctx.fillStyle = fm.id === 'deka' ? '#fffaf0' : g; ctx.fill();
+    ctx.strokeStyle = LINE; ctx.lineWidth = lw; ctx.stroke();
+    // 下のおび（うす茶）
+    ctx.strokeStyle = '#e4d6bd'; ctx.lineWidth = Math.max(2, u * 0.1);
+    ctx.beginPath(); ctx.moveTo(-w * 0.32, -h * 0.13); ctx.lineTo(w * 0.32, -h * 0.13); ctx.stroke();
+    // 焼き目
+    ctx.fillStyle = '#e3c08a'; ctx.strokeStyle = LINE; ctx.lineWidth = lw * 0.6;
+    ctx.beginPath(); ctx.ellipse(w * 0.22, -h * 0.9, u * 0.16, u * 0.07, -0.2, 0, 6.28); ctx.fill(); ctx.stroke();
+
+    drawFace(fm, u, w, h, lw);
+    drawHat(fm, u, w, h, lw);
+    ctx.restore();
+
+    // 動きの線（ふっくら・もちもち）
+    ctx.strokeStyle = 'rgba(255,240,210,.7)'; ctx.lineWidth = 1.6;
+    if (fm.id === 'fukkura') for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(x + s * (w * 0.62), y - h * 0.55, u * 0.22, s > 0 ? -0.9 : Math.PI - 0.9 + 1.8 - 1.8, s > 0 ? 0.9 : Math.PI + 0.9); ctx.stroke(); }
+    if (fm.id === 'mochimochi') for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const xx = x + s * (w * 0.62 + i * 4); ctx.beginPath(); ctx.moveTo(xx, y - h * 0.65 + i * 2); ctx.lineTo(xx, y - h * 0.3 - i * 2); ctx.stroke(); }
+    if (fm.id === 'deka') { ctx.fillStyle = '#ffe28a'; for (let i = 0; i < 4; i++) { const a = elapsed * 0.04 + i * 1.57; starPath(x + Math.cos(a) * w * 0.75, y - h * 0.55 + Math.sin(a) * h * 0.35, 4, a, 4); ctx.fill(); } }
+
+    // 頭にのせた焼き網
+    drawNet(net);
+
+    // 目が回っている星
+    if (mochi.dizzy > 0) {
+      ctx.fillStyle = '#ffe28a';
+      for (let i = 0; i < 3; i++) { const a = elapsed * 0.12 + i * 2.09; starPath(x + Math.cos(a) * w * 0.45, y - h - u * 0.3 + Math.sin(a) * u * 0.2, 5, a); ctx.fill(); }
+    }
+    // 変身の残り時間
+    if (mochi.formT > 0) {
+      const max = fm.time || TUNE.formTime, k = mochi.formT / max;
+      const bw2 = Math.max(46, w);
+      ctx.fillStyle = 'rgba(255,255,255,.2)'; ctx.fillRect(x - bw2 / 2, y + 9, bw2, 4);
+      ctx.fillStyle = k < 0.25 && Math.floor(elapsed / 6) % 2 ? '#ff7aa2' : '#ffe28a'; ctx.fillRect(x - bw2 / 2, y + 9, bw2 * k, 4);
+    }
+    ctx.font = '700 11px "Hiragino Maru Gothic ProN","Rounded Mplus 1c",sans-serif';
+    ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,240,210,.85)';
+    ctx.fillText(fm.name, Math.max(40, Math.min(W - 40, x)), y + 26);
+  }
+
+  function drawFace(fm, u, w, h, lw) {
+    const ey = -h * 0.45, ex = w * 0.2;
+    ctx.strokeStyle = LINE; ctx.fillStyle = LINE; ctx.lineWidth = Math.max(1.6, u * 0.08); ctx.lineCap = 'round';
+    // ほっぺ
+    ctx.fillStyle = 'rgba(255,140,170,.55)';
+    const ch = fm.id === 'fukkura' ? 1.4 : 1;
+    for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * w * 0.3, ey + u * 0.2, u * 0.15 * ch, u * 0.09 * ch, 0, 0, 6.28); ctx.fill(); }
+    ctx.fillStyle = LINE;
+    const happyEyes = ['fukkura', 'mochimochi', 'kagami', 'deka'].includes(fm.id) || mochi.happy > 0;
+    if (mochi.dizzy > 0) {
+      for (const s of [-1, 1]) {
+        ctx.beginPath();
+        for (let a = 0; a < 12; a += 0.3) { const rr = a * u * 0.011; ctx.lineTo(s * ex + Math.cos(a + elapsed * 0.3) * rr, ey + Math.sin(a + elapsed * 0.3) * rr); }
+        ctx.stroke();
+      }
+    } else if (fm.id === 'dossiri' && mochi.happy <= 0) {
+      // きりっとまゆ＋目
+      for (const s of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(s * ex * 1.45, ey - u * 0.2); ctx.lineTo(s * ex * 0.55, ey - u * 0.1); ctx.stroke();
+        ctx.beginPath(); ctx.arc(s * ex, ey + u * 0.02, u * 0.07, 0, 6.28); ctx.fill();
+      }
+    } else if (happyEyes) {
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(s * ex, ey + u * 0.05, u * 0.1, 1.15 * Math.PI, 1.85 * Math.PI); ctx.stroke(); }
+    } else {
+      const eh = mochi.blink < 0 ? 0.6 : u * 0.08;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * ex, ey, u * 0.065, eh, 0, 0, 6.28); ctx.fill(); }
+    }
+    // くち
+    const my = ey + u * 0.18;
+    if (mochi.happy > 0 || fm.id === 'deka') {
+      ctx.fillStyle = '#e8566e'; ctx.beginPath(); ctx.arc(0, my - u * 0.02, u * 0.1, 0, Math.PI); ctx.closePath(); ctx.fill(); ctx.stroke();
+    } else if (mochi.dizzy > 0) {
+      ctx.beginPath(); ctx.moveTo(-u * 0.12, my); ctx.quadraticCurveTo(-u * 0.04, my - u * 0.08, 0, my); ctx.quadraticCurveTo(u * 0.04, my + u * 0.08, u * 0.12, my); ctx.stroke();
+    } else if (fm.id === 'dossiri') {
+      ctx.beginPath(); ctx.moveTo(-u * 0.06, my); ctx.lineTo(u * 0.06, my); ctx.stroke();
+    } else if (['fukkura', 'mochimochi', 'kagami', 'chibi'].includes(fm.id)) {
+      // ω の口
+      ctx.beginPath(); ctx.arc(-u * 0.055, my - u * 0.02, u * 0.055, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+      ctx.beginPath(); ctx.arc(u * 0.055, my - u * 0.02, u * 0.055, 0.1 * Math.PI, 0.9 * Math.PI); ctx.stroke();
+    } else {
+      ctx.beginPath(); ctx.arc(0, my - u * 0.04, u * 0.07, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    }
+  }
+
+  function drawHat(fm, u, w, h, lw) {
+    ctx.strokeStyle = LINE; ctx.lineWidth = lw; ctx.lineJoin = 'round';
+    if (fm.id === 'chibi') { // ふたば
+      ctx.strokeStyle = '#4f8a3a'; ctx.lineWidth = Math.max(2, u * 0.08);
+      ctx.beginPath(); ctx.moveTo(0, -h); ctx.lineTo(0, -h - u * 0.3); ctx.stroke();
+      ctx.fillStyle = '#7cc45a'; ctx.strokeStyle = '#4f8a3a'; ctx.lineWidth = 1.5;
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.ellipse(s * u * 0.2, -h - u * 0.36, u * 0.2, u * 0.1, s * -0.4, 0, 6.28); ctx.fill(); ctx.stroke(); }
+    }
+    if (fm.id === 'ookina') { // はちまき
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.moveTo(-w * 0.47, -h * 0.62); ctx.quadraticCurveTo(0, -h * 0.82, w * 0.47, -h * 0.62);
+      ctx.lineTo(w * 0.44, -h * 0.75); ctx.quadraticCurveTo(0, -h * 0.97, -w * 0.44, -h * 0.75); ctx.closePath(); ctx.fill(); ctx.lineWidth = lw * 0.8; ctx.stroke();
+      ctx.fillStyle = '#e8435a'; ctx.beginPath(); ctx.arc(0, -h * 0.82, u * 0.07, 0, 6.28); ctx.fill();
+    }
+    if (fm.id === 'dossiri') { // しめなわ＋しで
+      const by = -h * 0.2;
+      ctx.fillStyle = '#d9b26a'; ctx.lineWidth = lw * 0.8;
+      ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-w * 0.5, by - u * 0.14, w, u * 0.24, u * 0.1) : ctx.rect(-w * 0.5, by - u * 0.14, w, u * 0.24); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#a07a3a'; ctx.lineWidth = 1.2;
+      for (let i = -w * 0.45; i < w * 0.45; i += u * 0.16) { ctx.beginPath(); ctx.moveTo(i, by - u * 0.12); ctx.lineTo(i + u * 0.1, by + u * 0.08); ctx.stroke(); }
+      ctx.fillStyle = '#fff'; ctx.strokeStyle = LINE; ctx.lineWidth = 1.2;
+      for (const sx of [-0.25, 0, 0.25]) {
+        const px = sx * w, py = by + u * 0.1;
+        ctx.beginPath(); ctx.moveTo(px - u * 0.06, py); ctx.lineTo(px + u * 0.06, py); ctx.lineTo(px, py + u * 0.14); ctx.lineTo(px + u * 0.08, py + u * 0.14); ctx.lineTo(px - u * 0.02, py + u * 0.3); ctx.lineTo(px - u * 0.08, py + u * 0.16); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    }
+    if (fm.id === 'kagami') { // 上のおもち＋みかん
+      ctx.save(); ctx.translate(0, -h + u * 0.12);
+      domePath(w * 0.62, u * 0.6);
+      ctx.fillStyle = '#fffdf6'; ctx.fill(); ctx.strokeStyle = LINE; ctx.lineWidth = lw; ctx.stroke();
+      ctx.fillStyle = '#ff9a2a'; ctx.beginPath(); ctx.arc(0, -u * 0.6 - u * 0.2, u * 0.24, 0, 6.28); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4f9a3a'; ctx.beginPath(); ctx.ellipse(u * 0.1, -u * 1.03, u * 0.12, u * 0.05, -0.5, 0, 6.28); ctx.fill();
+      ctx.restore();
+    }
+    if (fm.id === 'deka') { // おうかん
+      const cy = -h + u * 0.08, cw = w * 0.42, ch = u * 0.45;
+      ctx.fillStyle = '#ffd23f'; ctx.lineWidth = lw * 0.9;
+      ctx.beginPath(); ctx.moveTo(-cw / 2, cy); ctx.lineTo(-cw / 2, cy - ch * 0.75); ctx.lineTo(-cw / 4, cy - ch * 0.45); ctx.lineTo(0, cy - ch);
+      ctx.lineTo(cw / 4, cy - ch * 0.45); ctx.lineTo(cw / 2, cy - ch * 0.75); ctx.lineTo(cw / 2, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e8435a'; ctx.beginPath(); ctx.arc(-cw * 0.2, cy - ch * 0.2, u * 0.05, 0, 6.28); ctx.fill();
+      ctx.fillStyle = '#4aa8ff'; ctx.beginPath(); ctx.arc(cw * 0.05, cy - ch * 0.2, u * 0.05, 0, 6.28); ctx.fill();
+      ctx.fillStyle = '#3fae6a'; ctx.beginPath(); ctx.arc(cw * 0.28, cy - ch * 0.2, u * 0.05, 0, 6.28); ctx.fill();
+    }
+  }
+
+  // もち焼き網：ななめ上から見た四角い金網＋両はしのバネの取っ手
+  function drawNet(n) {
+    ctx.save();
+    ctx.translate(n.x, n.y); ctx.rotate(n.tilt);
+    const fw = n.hw, bw = n.hw * 0.86, d = n.d;   // 手前の幅・奥の幅・奥行き
+    const quad = () => { ctx.beginPath(); ctx.moveTo(-bw, -d / 2); ctx.lineTo(bw, -d / 2); ctx.lineTo(fw, d / 2); ctx.lineTo(-fw, d / 2); ctx.closePath(); };
+    // バネの取っ手
+    for (const sd of [-1, 1]) {
+      ctx.strokeStyle = '#8a8f9c'; ctx.lineWidth = 1.6;
+      ctx.beginPath(); ctx.moveTo(sd * fw * 0.98, d * 0.35); ctx.lineTo(sd * (fw + 9), d * 0.3); ctx.lineTo(sd * (bw + 9), -d * 0.3); ctx.lineTo(sd * bw * 0.98, -d * 0.35); ctx.stroke();
+      ctx.strokeStyle = '#d5d9e2'; ctx.lineWidth = 1.3;
+      for (let i = 0; i < 6; i++) {
+        const k = i / 5, yy = d * 0.28 - k * d * 0.56, xx = sd * (fw + 9 - k * (fw - bw));
+        ctx.beginPath(); ctx.ellipse(xx, yy, 3.2, 1.6, 0, 0, 6.28); ctx.stroke();
+      }
+    }
+    // 網目（ひし形）
+    quad();
+    ctx.fillStyle = 'rgba(30,30,45,.35)'; ctx.fill();
+    ctx.save(); ctx.clip();
+    ctx.strokeStyle = 'rgba(205,210,225,.75)'; ctx.lineWidth = 1;
+    const step = Math.max(6, fw / 7);
+    for (let i = -fw * 2; i < fw * 2; i += step) {
+      ctx.beginPath(); ctx.moveTo(i - d * 0.6, -d / 2); ctx.lineTo(i + d * 0.6, d / 2); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(i + d * 0.6, -d / 2); ctx.lineTo(i - d * 0.6, d / 2); ctx.stroke();
+    }
+    // 下からほんのり火の色
+    const fire = ctx.createLinearGradient(0, -d / 2, 0, d / 2);
+    fire.addColorStop(0, 'rgba(255,120,200,0)'); fire.addColorStop(1, 'rgba(255,120,200,.18)');
+    ctx.fillStyle = fire; ctx.fillRect(-fw, -d / 2, fw * 2, d);
+    ctx.restore();
+    // わく（銀色）
+    quad();
+    ctx.strokeStyle = '#3d4150'; ctx.lineWidth = 4.5; ctx.stroke();
+    ctx.strokeStyle = '#c9ceda'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(-bw + 2, -d / 2 - 0.5); ctx.lineTo(bw - 2, -d / 2 - 0.5); ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawStar(s) {
+    if (s.type === 'item') {
+      const fm = FORM[s.item], bob = Math.sin(s.wob) * 3;
+      const g = ctx.createRadialGradient(s.x, s.y + bob, 0, s.x, s.y + bob, s.r * 2);
+      g.addColorStop(0, 'rgba(255,240,200,.5)'); g.addColorStop(1, 'rgba(255,240,200,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(s.x, s.y + bob, s.r * 2, 0, 6.28); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.strokeStyle = '#ffe28a'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(s.x, s.y + bob, s.r, 0, 6.28); ctx.fill(); ctx.stroke();
+      ctx.font = `${Math.round(s.r * 1.15)}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(fm.icon, s.x, s.y + bob + 1);
+      ctx.font = '700 10px "Hiragino Maru Gothic ProN","Rounded Mplus 1c",sans-serif'; ctx.fillStyle = '#ffe9b0';
+      ctx.fillText(fm.item, s.x, s.y + bob + s.r + 9);
+      return;
+    }
+    const tcol = s.type === 'gold' ? '255,207,77' : s.type === 'rock' ? '255,120,80' : '255,245,200';
+    for (let i = s.trail.length - 1; i > 0; i--) {
+      const p = s.trail[i], k = 1 - i / s.trail.length;
+      ctx.fillStyle = `rgba(${tcol},${k * 0.5})`;
+      ctx.beginPath(); ctx.arc(p.x, p.y, s.r * 0.55 * k + 0.5, 0, 6.28); ctx.fill();
+    }
+    const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 2.6);
+    glow.addColorStop(0, `rgba(${tcol},.55)`); glow.addColorStop(1, `rgba(${tcol},0)`);
+    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 2.6, 0, 6.28); ctx.fill();
+    if (s.type === 'rock') {
+      ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+      ctx.fillStyle = '#6d6878'; ctx.strokeStyle = '#3e3a48'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) { const a = i / 8 * 6.28, rr = s.r * (0.8 + ((i * 37) % 5) / 12); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#55505f'; ctx.beginPath(); ctx.arc(-s.r * 0.25, -s.r * 0.1, s.r * 0.22, 0, 6.28); ctx.fill();
+      ctx.restore();
+      return;
+    }
+    ctx.fillStyle = s.type === 'gold' ? '#ffcf4d' : '#fff6c8';
+    starPath(s.x, s.y, s.r, s.rot); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 0.25, 0, 6.28); ctx.fill();
+  }
+
+  function drawSignPts(xy, edges, n, done, alpha, name) {
+    ctx.save(); ctx.globalAlpha = alpha;
+    // 線
+    for (const [a, b] of edges) {
+      const on = a < n && b < n;
+      ctx.strokeStyle = done ? 'rgba(255,230,150,.9)' : on ? 'rgba(255,240,190,.75)' : 'rgba(200,210,255,.16)';
+      ctx.lineWidth = done ? 2.2 : on ? 1.8 : 1;
+      ctx.setLineDash(on || done ? [] : [3, 5]);
+      ctx.beginPath(); ctx.moveTo(xy[a][0], xy[a][1]); ctx.lineTo(xy[b][0], xy[b][1]); ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    // 点
+    xy.forEach(([x, y], i) => {
+      if (i < n || done) {
+        const tw = 1 + Math.sin(elapsed * 0.15 + x) * 0.2;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, 13 * tw);
+        g.addColorStop(0, 'rgba(255,240,190,.85)'); g.addColorStop(1, 'rgba(255,240,190,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, 13 * tw, 0, 6.28); ctx.fill();
+        ctx.fillStyle = '#fff6c8'; starPath(x, y, 5.5 * tw, 0, 4); ctx.fill();
+      } else {
+        ctx.strokeStyle = i === n ? 'rgba(255,230,150,.7)' : 'rgba(200,210,255,.35)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(x, y, i === n ? 5 + Math.sin(elapsed * 0.2) * 1.5 : 3.5, 0, 6.28); ctx.stroke();
+      }
+    });
+    if (name) {
+      const cx = xy.reduce((a, p) => a + p[0], 0) / xy.length, cy = Math.max(...xy.map(p => p[1])) + 22;
+      ctx.font = '900 16px "Hiragino Maru Gothic ProN","Rounded Mplus 1c",sans-serif';
+      ctx.textAlign = 'center'; ctx.fillStyle = '#ffe28a';
+      ctx.fillText(name, cx, cy);
+    }
+    ctx.restore();
+  }
+
+  function draw() {
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#070a24'); bg.addColorStop(0.6, '#1a1c52'); bg.addColorStop(1, '#3a2c6a');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    for (const s of sky) {
+      ctx.globalAlpha = 0.4 + Math.sin(s.p + elapsed * s.s) * 0.35 + 0.25;
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.28); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 地面（雪の丘）
+    ctx.fillStyle = '#2b2552';
+    ctx.beginPath(); ctx.moveTo(0, H); ctx.lineTo(0, GROUND); ctx.quadraticCurveTo(W * 0.5, GROUND - 14, W, GROUND); ctx.lineTo(W, H); ctx.fill();
+    ctx.fillStyle = 'rgba(220,225,255,.18)'; ctx.fillRect(0, GROUND, W, 2);
+    if (flash > 0) { ctx.fillStyle = `rgba(255,240,190,${flash * 0.22})`; ctx.fillRect(0, 0, W, H); }
+
+    ctx.save();
+    if (shake > 0.3) ctx.translate((Math.random() - 0.5) * shake * 2, (Math.random() - 0.5) * shake * 2);
+    // 完成した星座（ふわっと消える）
+    for (const o of oldSigns) drawSignPts(o.xy, o.sign.edges, o.sign.pts.length, true, o.t < 120 ? 1 : 1 - (o.t - 120) / 50, o.sign.name);
+    // 今の星座
+    if (cur && cur.xy && !oldSigns.some(o => o.t < 60)) {
+      const landed = flyers.filter(fl => fl.sign === cur && fl.t >= 24).length;
+      drawSignPts(cur.xy, cur.edges, Math.min(landed, filled), false, playing ? 1 : 0.5, null);
+    }
+    // 星座へ飛んでいく星
+    for (const fl of flyers) {
+      if (fl.t >= 24 || !fl.sign.xy) continue;
+      const k = fl.t / 24, e = 1 - Math.pow(1 - k, 2);
+      const [tx, ty] = fl.sign.xy[fl.idx];
+      const x = fl.x + (tx - fl.x) * e, y = fl.y + (ty - fl.y) * e;
+      ctx.fillStyle = fl.color; starPath(x, y, 6, k * 6, 4); ctx.fill();
+    }
+    for (const s of stars) drawStar(s);
+    drawMochi();
+    for (const p of parts) {
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life)); ctx.fillStyle = p.color;
+      starPath(p.x, p.y, 3.5, p.life * 4, 4); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const p of popups) {
+      const k = p.t / 45;
+      ctx.globalAlpha = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+      ctx.font = `900 ${p.size}px "Hiragino Maru Gothic ProN","Rounded Mplus 1c",sans-serif`;
+      ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(10,12,40,.8)';
+      ctx.strokeText(p.text, p.x, p.y - p.t * 0.7);
+      ctx.fillStyle = p.color; ctx.fillText(p.text, p.x, p.y - p.t * 0.7);
+    }
+    ctx.globalAlpha = 1;
+    ctx.textBaseline = 'alphabetic';
+    if (playing && cur) {
+      ctx.font = '700 13px "Hiragino Maru Gothic ProN","Rounded Mplus 1c",sans-serif';
+      ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(230,230,255,.85)';
+      ctx.fillText(cur.name + '  ' + filled + ' / ' + cur.pts.length, W / 2, 70);
+    }
+    ctx.restore();
+  }
+
+  // ===== メインループ =====
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(2, (now - last) / 16.67); last = now;
+    mochi.phase += 0.06 * dt; mochi.blink -= dt;
+    if (mochi.blink < -8) mochi.blink = 150 + Math.random() * 300;
+    update(dt);
+    shake *= Math.pow(0.85, dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  // ===== 画面の切り替え =====
+  const $ = id => document.getElementById(id);
+  function dexText() {
+    return `もちっこ図鑑 ${state.forms.length} / 7　星座図鑑 ${state.signs.length} / ${CONSTS.length}`;
+  }
+  function refreshStart() {
+    $('formList').innerHTML = '';
+    for (const fm of FORMS) {
+      const d = document.createElement('div');
+      const known = state.forms.includes(fm.id);
+      d.innerHTML = `${fm.icon} → <b>${known ? fm.name : '？？？'}</b>：${fm.feat}`;
+      $('formList').appendChild(d);
+    }
+    $('startDex').textContent = dexText();
+    if (state.best > 0) $('startInfo').textContent = '自分のベスト ' + state.best + '点 ・ PCは ← → キーでもOK';
+  }
+  function start() {
+    $('start').classList.add('hidden'); $('result').classList.add('hidden');
+    reset(); playing = true; targetX = mochi.x;
+    try { window.track && track('play'); } catch (e) {}
+  }
+
+  let isBest = false, lastScore = 0;
+  function finish() {
+    playing = false; lastScore = score;
+    try { window.track && track('score', score); } catch (e) {}
+    isBest = score > state.best;
+    if (isBest) state.best = score;
+    save();
+    $('resScore').textContent = score;
+    $('resBest').textContent = state.best;
+    $('resTitle').textContent = isBest ? 'ベスト更新！' : '結果';
+    $('resDetail').textContent = `星 ${caught}個・最大 ${maxCombo}コンボ` + (golds ? `・金の星 ${golds}個` : '') +
+      `\n完成した星座：${doneSigns.length ? doneSigns.join('・') : 'なし'}` +
+      `\n変身した姿：${FORMS.filter(x => formsThisGame.has(x.id)).map(x => x.icon).join('')}`;
+    $('resComment').textContent = score >= 90 ? '夜空のぜんぶがもちっこのもの！'
+      : score >= 60 ? '星座マスター！すごい！'
+      : score >= 35 ? 'キラキラいっぱい集まったね！'
+      : score >= 15 ? 'いい感じ！アイテムで変身してみよう'
+      : '星の落ちる先に焼き網を先回りさせよう';
+    $('resDex').textContent = dexText();
+    updateHud(); refreshStart();
+    setTimeout(() => $('result').classList.remove('hidden'), 500);
+  }
+
+  function share() {
+    let text = `もちっこ 流れ星キャッチで ${lastScore}点！`;
+    if (doneSigns.length) text += `（${doneSigns.join('・')}を完成）`;
+    if (isBest) text += '自己ベスト更新！';
+    text += '🌠 #ひまつぶしゲーム広場';
+    const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(GAME_URL);
+    window.open(url, '_blank', 'noopener');
+  }
+
+  $('startBtn').addEventListener('click', start);
+  $('againBtn').addEventListener('click', start);
+  $('shareBtn').addEventListener('click', share);
+  addEventListener('resize', resize);
+
+  // テスト用（開発者ツールから確認できる）
+  window.__star = { get stats() { return { score, caught, combo, form: mochi.form, sign: cur && cur.name, filled, done: doneSigns, playing }; }, morph, mochi, get stars() { return stars; }, netInfo };
+
+  resize(); reset(); refreshStart();
+  setInterval(() => { if (!playing && stars.length < 6 && document.visibilityState === 'visible') spawnStar(); }, 700);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
