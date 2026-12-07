@@ -57,6 +57,7 @@
 | snowflake | 雪の結晶カット | くさび形の紙を20秒切って広げる（12枚の鏡うつし）。切り離された部分は落ちる。繊細さ＝周長/√面積×10。完成した結晶が雪になって降る（次回タイトルでも）。練習は7色から選べる |
 | mochichain | もちっこ ぷにぷに連鎖 | 1タップ連鎖・回数制限なし（12/5公開）。サンタ=プレゼント3個落とす、トナカイ=速い・横一線、プレゼント=ぷに玉1.5倍、金=5点、全消し+20点。public 直書き（Kit 不使用・独自の結果画面）。連鎖が1フレームで広がるバグは `blasts.slice()` で修正済み。テスト `tools/test/test_mochichain.py` |
 | mochitsuki | もちっこ もちつき | 縮む輪っかに合わせてタップするリズムゲーム、15秒（12/6公開）。PERFECT/GOOD/MISS・コンボ倍率（最大×2）・ミスはコンボリセットのみ。成長7段階（ちびもち〜でかもち）はゲーム中は大きくなるだけ、終了時に段階の姿＋結果画面に成長図鑑。曜日テーマ7種（木曜だけ高速）。BGMは太鼓＋三味線ふうの合成。OGPは `__mt.og()` で描画。`proto/mochitsuki` は本番への転送ページ |
+| mochistar | もちっこ 流れ星キャッチ | 頭の焼き網で流れ星をキャッチ、30秒（12/7公開）。星で本物の星座7種を完成、アイテムで7つの姿に変身（ちびもち〜でかもち）。いん石で目が回る。public 直書き（Kit 不使用・ユーザーが別チャットで作ったHTMLをそのまま公開）。テスト用 `window.__star`。OGPは `/home/claude/og_star.py` 相当（プレイ動画のコマ2枚＋タイトル） |
 
 試作のまま残しているもの：`proto/oneshot`（ネオン・ワンショット）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
 
@@ -101,6 +102,7 @@
 - 投稿時は `thumb_offset`（ミリ秒）か `cover_url` でサムネの場面を指定する（指定しないと最初のフレーム＝無地背景がサムネになる）
 - プロフィールのリンク欄にゲーム広場とLINEスタンプの2つを登録済み
 - **リールはテンプレートで作る**：`tools/reel/`（`rec_<game>.py` で自動プレイ録画 → ずんだもん音声 → `compose.py <設定>.json` で字幕・効果音・声を合成）。手順は `tools/reel/README.md`。`page.clock.pause_at()` は秒で渡す（ミリ秒だと日付が壊れる）。連鎖花火のリール reel_hanabi.mp4（2026-12-06 Instagram投稿済み、media id 17938671450420321）。もちっこ もちつきのリール reel_mochitsuki.mp4（2026-12-06 Instagram投稿済み https://www.instagram.com/scat2279/reel/Dgm2chohEDQ/ 、Xは Typefully 下書き 12451043）。Windsor の create_video_post は60秒でタイムアウトしても投稿は成功していることがある → 再実行せず、内蔵ブラウザで instagram.com/scat2279/reels/ を開いて確認する
+- 流れ星キャッチのリール reel_mochistar.mp4（ユーザー提供のプレイ動画＋ずんだもん、設定 `tools/reel/mochistar.json`）を 2026-12-07 Instagram投稿（media id 18113788346629790）。Xは Typefully 下書き 12476920（動画添付・公開はユーザー）。push直後は動画URLが404→Instagram側でERRORになる。反映を確認し、2分ほど待ってから `?v=2` を付けて再実行したら成功
 - **ずんだもん音声（2026-12-06〜）**：ユーザーのミニPCの Docker で VOICEVOX エンジンが常時動き、n8n の Webhook `POST localhost:5678/webhook/zunda`（`{"text","name"}`）で `C:\Users\Satoshi\Documents\AI-Automation\voice\<name>.wav` に保存される。内蔵ブラウザの n8n タブから javascript_tool で fetch → `device_stage_files` で取り込む。詳しくは `tools/reel/README.md`。旧方式（VOICEVOXアプリの画面操作・コンテナでの VOICEVOX core）は使わない。**内蔵ブラウザのダウンロードで音声を渡さない**（保存ダイアログが毎回ユーザーの画面に出る）。投稿文と動画に「VOICEVOX:ずんだもん」のクレジット必須
 - リールは 1080×1920：PIL でタイトル入りの背景を作り、ffmpeg で動画を重ねる。投稿文には「プロフィールのリンクから遊べます」（投稿内のURLは押せない）
 
