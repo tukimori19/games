@@ -4,7 +4,7 @@
 //   → シェア用テキスト（ランク絵文字バー・日付・ハッシュタグ入り）を返す。
 (function () {
   var GAMES = [
-    { id: 'onestroke', name: '一筆書きパズル', icon: '✏️', tag: '全部の線を1回ずつなぞる' },
+    { id: 'onestroke', name: '一筆書きパズル', icon: '✏️', tag: '一筆書きで絵や星座が完成' },
     { id: 'blackhole', name: 'ブラックホール・スイーパー', icon: '🕳️', tag: '指がブラックホール！45秒で吸い尽くせ' },
     { id: 'gravityseesaw', name: 'グラビティ・シーソー', icon: '⚖️', tag: '消すと傾く物理パズル' },
     { id: 'hanabi', name: '連鎖花火', icon: '🎆', tag: '1タップで夜空を満開に' },
