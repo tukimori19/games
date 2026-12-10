@@ -77,6 +77,7 @@
     '.kit .ks{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-weight:800;font-size:13px;margin:6px 0 2px}' +
     '.kit .ks span{padding:2px 10px;border-radius:999px;background:rgba(255,228,92,.9);color:#3d2314}' +
     '.kit a.kg em{margin-left:auto;font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:6px;background:#e8412f;color:#fff;white-space:nowrap}' +
+    '.kit a.ki{display:block;margin-top:10px;text-align:center;font-size:12px;font-weight:700;color:inherit;opacity:.85;text-decoration:none}.kit a.ki u{text-decoration:underline}' +
     '.kit a.kg i{font-style:normal;font-size:20px}.kit a.kg b{display:block;font-size:13px}.kit a.kg small{display:block;font-size:11px;opacity:.75}';
   function style() { if (document.getElementById('kit-css')) return; var s = document.createElement('style'); s.id = 'kit-css'; s.textContent = css; document.head.appendChild(s) }
   function el(t, c, txt) { var e = document.createElement(t); if (c) e.className = c; if (txt != null) e.textContent = txt; return e }
@@ -102,6 +103,8 @@
         var t = el('span'); t.append(el('b', '', g.name), el('small', '', g.tag));
         a.append(el('i', '', g.icon), t); if (three[g.id]) a.append(el('em', '', '今日の3本')); box.append(a);
       });
+      var ki = el('a', 'ki'); ki.href = 'https://www.instagram.com/mochimochi5743/'; ki.target = '_blank'; ki.rel = 'noopener noreferrer';
+      ki.append(el('span', '', '🎬 新作の動画はインスタで '), el('u', '', '@mochimochi5743')); box.append(ki);
     }
     var md = day.slice(5).replace('-', '/').replace(/^0/, '');
     return (o.text || '') + '\n' + b + ' ランク' + rk + '\n📅 ' + md + ' 今日の3本' + checks(ss) + ' 🔥' + ss.streak + '日連続 #ひまつぶしゲーム広場';
