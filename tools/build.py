@@ -8,8 +8,9 @@ import os,sys
 T=os.path.dirname(os.path.abspath(__file__));ROOT=os.path.dirname(T);S=os.path.join(T,'src')
 rd=lambda n:open(os.path.join(S,n),encoding='utf-8').read()
 # テンプレート名 → 出力先（public/ 以下）。試作は proto/xxx、本番は xxx
-TARGETS={'mochitower':'mochitower','paint':'paint','kaleido':'kaleido',
-         'yakimochi':'proto/yakimochi','washer':'proto/washer','neon':'proto/neon','seiza':'proto/seiza','snowflake':'snowflake','xmaslight':'proto/xmaslight','xmasdome':'proto/xmasdome','xmastree':'xmastree','mochitsuki':'mochitsuki','oneshot':'proto/oneshot'}
+# paint・mochitsuki は 2026-12-10 に公開終了（tools/src に原本だけ残す。復活させるときはここに戻す）
+TARGETS={'mochitower':'mochitower','kaleido':'kaleido',
+         'yakimochi':'proto/yakimochi','washer':'proto/washer','neon':'proto/neon','seiza':'proto/seiza','snowflake':'snowflake','xmaslight':'proto/xmaslight','xmasdome':'proto/xmasdome','xmastree':'xmastree','oneshot':'proto/oneshot'}
 rep={'/*HEAD*/':rd('common_head.html'),'/*DARK*/':rd('dark_head.html'),'/*COMMON*/':rd('common.js'),'/*MOCHI*/':rd('mochi_draw.js')}
 for n,dst in TARGETS.items():
     if len(sys.argv)>1 and n not in sys.argv[1:]:continue
