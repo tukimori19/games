@@ -82,7 +82,8 @@ async function stats(req, env, url) {
   const from7 = jstDay(Date.now() - 6 * 86400e3);
   const q = (sql, f = from) => env.DB.prepare(sql).bind(f).all().then((r) => r.results || []);
   // 再訪：mv=再訪フラグ付きで計測できた訪問者、rvis=そのうち前日以前にも来ていた訪問者（いずれも日ごとの匿名ユニーク）
-  const [daily, games, refs, countries, devices, recent, first] = await Promise.all([
+  const today = jstDay(Date.now());
+  const [daily, games, refs, countries, devices, recent, first, todayGames] = await Promise.all([
     q(`SELECT day, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, COUNT(DISTINCT CASE WHEN type='play' THEN vid END) players, SUM(type='share') shares,
        COUNT(DISTINCT CASE WHEN type='view' AND rv IS NOT NULL THEN vid END) mv, COUNT(DISTINCT CASE WHEN type='view' AND rv=1 THEN vid END) rvis
        FROM events WHERE day>=? GROUP BY day ORDER BY day`),
@@ -97,8 +98,10 @@ async function stats(req, env, url) {
     q(`SELECT game, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, COUNT(DISTINCT CASE WHEN type='play' THEN vid END) players FROM events WHERE day>=? GROUP BY game`, from7),
     // 各ページの最初の記録日（公開日の目安）
     env.DB.prepare('SELECT game, MIN(day) first_day FROM events GROUP BY game').all().then((r) => r.results || []),
+    // 今日（日本時間）のゲーム別：来た人・遊んだ人
+    q(`SELECT game, SUM(type='view') views, COUNT(DISTINCT CASE WHEN type='view' THEN vid END) visitors, SUM(type='play') plays, COUNT(DISTINCT CASE WHEN type='play' THEN vid END) players FROM events WHERE day=? GROUP BY game ORDER BY visitors DESC`, today),
   ]);
-  return json({ days, from, today: jstDay(Date.now()), daily, games, refs, countries, devices, recent, first });
+  return json({ days, from, today, daily, games, refs, countries, devices, recent, first, todayGames });
 }
 
 export default {

@@ -191,6 +191,11 @@ main{max-width:1080px;margin:0 auto;padding:16px;padding-bottom:max(32px,env(saf
     <div class="kpis" id="kpi"></div>
 
     <section class="card sec">
+      <div class="sec-h"><h2>今日来た人（ゲーム別）</h2><span id="tcount"></span></div>
+      <div class="sec-b" id="today"></div>
+    </section>
+
+    <section class="card sec">
       <div class="sec-h"><h2>日別の推移</h2><span>タップ / ホバーで数値</span></div>
       <div class="sec-b">
         <div class="legend"><span><i style="background:var(--s1)"></i>ページ表示</span><span><i style="background:var(--s2)"></i>訪問者</span><span><i style="background:var(--s3)"></i>プレイ開始</span></div>
@@ -297,6 +302,7 @@ function render(d){
     {l:'シェア',v:fmt(sum('shares')),k:'shares',t:td.shares,y:yd.shares,list}
   ]);
   chart(list);
+  renderToday(d);
   renderGames(gs,cand);
   bars('refs',d.refs,x=>x.name==='(直接・不明)'?'直接・不明':x.name);
   bars('countries',d.countries,x=>cname(x.name));
@@ -389,6 +395,23 @@ function chart(list){
   };
   const hide=()=>{tip.classList.remove('on');cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0))};
   hit.addEventListener('pointermove',show);hit.addEventListener('pointerdown',show);hit.addEventListener('pointerleave',hide);
+}
+
+/* 今日（日本時間）のゲーム別：来た人＋遊んだ人 */
+function renderToday(d){
+  const box=$('today');box.replaceChildren();
+  const all=d.todayGames;
+  if(!all){box.append(el('div','faint','サーバーの更新待ちです（数分後に再読み込みしてください）'));$('tcount').textContent='';return}
+  const hub=all.find(x=>x.game==='hub');
+  const rows=all.filter(x=>x.game!=='hub'&&x.visitors>0).sort((a,b)=>b.visitors-a.visitors||b.players-a.players);
+  $('tcount').textContent=+d.today.slice(5,7)+'/'+ +d.today.slice(8)+'・ホーム '+fmt(hub?hub.visitors:0)+'人';
+  if(!rows.length){box.append(el('div','faint','今日はまだゲームに来た人がいません'));return}
+  const m=Math.max(...rows.map(r=>r.visitors));
+  rows.forEach(r=>{
+    const w=el('div','hb');w.append(el('span',null,NAMES[r.game]||r.game));
+    const e=el('em','num',fmt(r.visitors)+'人');e.append(el('span','faint',' 遊んだ '+fmt(r.players)));w.append(e);
+    const t=el('div','t'),i=el('i');i.style.width=(r.visitors/m*100)+'%';t.append(i);w.append(t);box.append(w);
+  });
 }
 
 function renderGames(gs,cand){
