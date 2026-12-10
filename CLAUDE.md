@@ -15,7 +15,7 @@
 - `track.js` が閲覧・初回操作・Xシェアを自動で数える。スコアを送るゲームは `<script>window.__trackManual=true;</script>` を track.js の前に置き、開始時 `track('play')`、終了時 `track('score',n)`
 - 管理画面 `/admin/`。`ADMIN_KEY` は Worker シークレットでユーザーだけが知る。聞かない・記録しない
 - 自分の端末は `?notrack=1` か管理画面のボタンで計測から除外（localStorage `trk_off`）
-- 再訪計測（2026-12-06〜）：track.js が localStorage `trk_last`（サイト）・`trk_last_<slug>`（ゲーム）に「最後に来た日:判定」だけを保存し、view イベントに `rv`/`rg`（前日以前に来ていれば1）を付ける。D1 の events に `rv`,`rg` 列（Worker が自動で ALTER）。`/api/stats` は daily/games に `mv`（計測できた訪問者）・`rvis`（再訪者）、さらに `recent`（直近7日のゲーム別 views/plays）と `first`（各ページの最初の記録日）を返す
+- 再訪計測（2026-12-06〜）：track.js が localStorage `trk_last`（サイト）・`trk_last_<slug>`（ゲーム）に「最後に来た日:判定」だけを保存し、view イベントに `rv`/`rg`（前日以前に来ていれば1）を付ける。D1 の events に `rv`,`rg` 列（Worker が自動で ALTER）。`/api/stats` は daily/games に `mv`（計測できた訪問者）・`rvis`（再訪者）、さらに `recent`（直近7日のゲーム別 views/plays）と `first`（各ページの最初の記録日）、`todayGames`（今日のゲーム別 visitors/players、管理画面「今日来た人（ゲーム別）」）を返す
 - 管理画面の「改良候補」ルール：直近7日の表示20以上かつプレイ率30%未満があれば最優先、なければ直近7日の「遊んだ人」（players＝プレイしたユニーク訪問者）1位（初記録から3日以内は除外）。プレイ率＝players÷visitors（plays は回数なので、ラウンドごとに数えるゲームでは表示より多くなる）
 - 試作（`/proto/`）には track.js を入れない・`noindex`
 
