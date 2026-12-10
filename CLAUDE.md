@@ -90,6 +90,9 @@
 - 学び：タイトルに「AI」「ゲーム」が入ると読まれやすい（note内の一覧と検索が主な入口）。noteから実際にサイトへ人が来た
 ### Instagram
 - Windsor.ai for Social Media コネクタで投稿（2つ目のアカウント）。**投稿前に必ず連携アカウントを確認してユーザーに見せる**
+- アカウントは **@mochimochi5743**（表示名「もちっこ」。旧ユーザー名 scat2279、2026-12-10 時点で改名済み）。投稿の execute_action の account は **17841462971216124**（get_data の account_id 28555244154148465 は使えない）
+- 成績表（Data）: https://claude.ai/artifact/36dWCHNgPwfG5LAzy2wtr1 ／ リール企画テンプレ（Doc）: https://claude.ai/artifact/BsxtzdkQUrS8rYX5y3ULc3 。12/2〜7の5本は3秒以内の離脱が70〜100%・保存0 → 「結果を先に見せる冒頭」をテスト中
+- 連鎖花火・結果ファースト版 reel_hanabi_v2.mp4（約10秒、冒頭に「タップ1回で42発！」、最後にコメントを促す帯）を 2026-12-10 投稿（media id 17952444900358443、https://www.instagram.com/mochimochi5743/reel/DgxDsEoBBjY/ ）。元版（離脱81.6%・平均視聴3秒）と比べる
 - 動画は公開URLで渡す → `public/media/` に置く（このリポジトリに push すればURLになる）
 - **ユーザーが「インスタに投稿して」と言ったら（動画・画像付き）、動画/画像の作成 → `public/media/` に置いて push → 投稿文作成 → 連携アカウントを見せてOKをもらう → 投稿、まで自動で進める**。URLを置く作業をユーザーに頼まない
 - 投稿済み：光の万華鏡（reel_kaleido.mp4）、もちっこスタンプ使用例（reel_mochikko_stamps.mp4）、もちっこ動くスタンプ＋ずんだもん音声（reel_mochikko_anime.mp4、動くスタンプは未承認のため削除希望→Windsorに削除権限がなくアプリから手動削除を案内）、もちっこ敬語スタンプ＋ずんだもん（reel_mochikko_keigo.mp4）、ポンポン・クリスマスツリー（reel_xmastree.mp4・ずんだもん＋鈴、2026-12-04）、もちっこ ぷにぷに連鎖（reel_mochichain.mp4・ずんだもん、2026-12-05、media id 18145492717718138）
