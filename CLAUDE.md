@@ -6,8 +6,8 @@
 ## 公開の仕組み
 - サイト: https://games.tukimori19.workers.dev/ （GitHub `tukimori19/games` の main に push → Cloudflare が自動デプロイ、数分で反映）
 - 1ゲーム = `public/<slug>/index.html`（外部ライブラリなし・PC/スマホ両対応）＋ `og.png`(1200×630) ＋ `thumb.jpg`(480×252)
-- ハブ `public/index.html`：`<!-- /GAMES -->` の直前にカードを追加（`<img src="./<slug>/thumb.jpg">` 付き）。最後のカードに自動で NEW。日替わり「今日のおすすめ」は一覧から重複を外す
-- `public/kit.js` の `GAMES` 配列にも追加（結果画面の「ほかのゲームも遊ぶ」・おすすめの候補）
+- ハブ `public/index.html`（2026-12-10 整理）：上から「🔥連続日数」「📅今日の3本」（`Kit.daily()`・遊んだら✅）「⭐人気」（`<!-- POPULAR -->`）「🆕新作」（`<!-- NEW -->`、カードに `class="g new"` で NEW 表示）「もっと見る」（`<!-- GAMES -->`、閉じた details）。新作を出したら前の新作は「もっと見る」か人気へ移す。今日の3本に入ったゲームは下の一覧から隠れる
+- `public/kit.js` の `GAMES` 配列にも追加（今日の3本・結果画面の「次はこれ」の候補）。`Kit.result()` を呼ぶと、その日の遊んだ記録（localStorage `hg_today`）と連続日数（`hg_streak`）が付き、結果画面に「🔥N日連続・今日の3本✅⬜⬜・次はこれ（今日の3本の未プレイ優先）」、シェア文にも同じ内容が入る。Kit を使わないゲームも結果画面で必ず `Kit.result` を呼ぶ（流れ星キャッチは `#resKit` に表示）
 - `public/admin/index.html` の `NAMES` に `slug:'表示名'` を追加
 - コミットの author は `tukimori19`、push は `git -c push.negotiate=true push origin main`（Claude Code の環境では作業ブランチ→PR→自分でマージ。試作も本番もマージ任せてOKとユーザー確認済み）
 
@@ -44,20 +44,17 @@
 ## 公開中のゲーム
 | slug | 名前 | 中身 |
 |---|---|---|
-| sushi | お寿司キャラ合体パズル | タップで合体、20手 |
 | onestroke | 一筆書きパズル | レベル制 |
 | blackhole | ブラックホール・スイーパー | 45秒で吸い尽くす |
-| mirrorcut | ミラー・カット | 食べ物を50:50に切る、60秒 |
 | gravityseesaw | グラビティ・シーソー | 物理パズル（難易度はユーザーが遊んでから調整予定） |
 | hanabi | 連鎖花火 | 1タップ連鎖、1日3発。音は効果音ラボ（launch.mp3＝打ち上げ、booms.mp3＝開く音8種を1.2秒おきに並べたスプライト） |
 | mochitower | もちもちタワー | もちっこ積み、30秒。16種の表情 |
-| paint | ペンキ爆弾アート | 15発で何%塗れるか、10色 |
 | kaleido | 光の万華鏡 | 15秒なぞる＋完成ボタン。完成後はリングごとに逆回転する万華鏡アニメ、6秒ループの mp4 保存 |
 | xmastree | ポンポン・クリスマスツリー | ボタンで飾りがツリーへ飛んでポン、💡でライトが巻きつく→点灯→スノードーム（振る・こすると雪）。完成時に鈴（/sounds/xmas_bell.mp3、ユーザー提供、音量0.3）。映え度＝数・種類・色・散らばり・ライト。`tools/src/xmas_core.html` を `tools/gen_xmas.py` で3つに書き出す（試作 proto/xmaslight・proto/xmasdome も残置） |
 | snowflake | 雪の結晶カット | くさび形の紙を20秒切って広げる（12枚の鏡うつし）。切り離された部分は落ちる。繊細さ＝周長/√面積×10。完成した結晶が雪になって降る（次回タイトルでも）。練習は7色から選べる |
-| mochichain | もちっこ ぷにぷに連鎖 | 1タップ連鎖・回数制限なし（12/5公開）。サンタ=プレゼント3個落とす、トナカイ=速い・横一線、プレゼント=ぷに玉1.5倍、金=5点、全消し+20点。public 直書き（Kit 不使用・独自の結果画面）。連鎖が1フレームで広がるバグは `blasts.slice()` で修正済み。テスト `tools/test/test_mochichain.py` |
-| mochitsuki | もちっこ もちつき | 縮む輪っかに合わせてタップするリズムゲーム、15秒（12/6公開）。PERFECT/GOOD/MISS・コンボ倍率（最大×2）・ミスはコンボリセットのみ。成長7段階（ちびもち〜でかもち）はゲーム中は大きくなるだけ、終了時に段階の姿＋結果画面に成長図鑑。曜日テーマ7種（木曜だけ高速）。BGMは太鼓＋三味線ふうの合成。OGPは `__mt.og()` で描画。`proto/mochitsuki` は本番への転送ページ |
 | mochistar | もちっこ 流れ星キャッチ | 頭の焼き網で流れ星をキャッチ、30秒（12/7公開）。星で本物の星座7種を完成、アイテムで7つの姿に変身（ちびもち〜でかもち）。いん石で目が回る。public 直書き（Kit 不使用・ユーザーが別チャットで作ったHTMLをそのまま公開）。テスト用 `window.__star`。OGPは `/home/claude/og_star.py` 相当（プレイ動画のコマ2枚＋タイトル） |
+
+公開終了（2026-12-10、遊ばれていなかったので削除）：sushi・mirrorcut・paint・mochichain・mochitsuki。`public/<slug>/index.html` はトップへの転送ページだけ残す（SNSの古いリンク対策、`proto/mochichain`・`proto/mochitsuki` も同じ）。ソースは git 履歴と `tools/src`・`tools/test` に残っている。admin の NAMES は過去データ表示のため残す。
 
 試作のまま残しているもの：`proto/oneshot`（ネオン・ワンショット）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
 

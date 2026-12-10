@@ -28,11 +28,18 @@ ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
 a.g{display:block;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:14px 16px;color:inherit;text-decoration:none;box-shadow:0 4px 0 var(--line)}
 a.g b{display:block;font-size:18px}
 a.g span{font-size:13px;opacity:.75}
-#pick{display:none;margin:0 0 16px}#pick small{display:block;font-weight:800;margin-bottom:6px;color:var(--accent)}
-ul li:last-child a.g b::after{content:"NEW";font-size:11px;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+h2{font-size:16px;margin:22px 0 8px}
+#streak{display:flex;align-items:center;gap:10px;background:var(--card);border:3px solid var(--line);border-radius:16px;padding:10px 14px;margin:0 0 14px;box-shadow:0 4px 0 var(--line);font-weight:800}
+#streak .f{font-size:26px}#streak small{display:block;font-weight:400;font-size:12px;opacity:.8}
+#streak .c{margin-left:auto;font-size:20px;letter-spacing:2px}
+#three a.g{position:relative}
+#three a.g.done{opacity:.6}
+#three a.g.done::after{content:"✅ 今日クリア";position:absolute;right:10px;top:-10px;font-size:11px;font-weight:800;background:#2e9d4f;color:#fff;border-radius:8px;padding:2px 8px}
+a.g.new b::after{content:"NEW";font-size:11px;background:var(--accent);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:middle}
+details{margin-top:22px}details summary{cursor:pointer;font-weight:800;font-size:15px;padding:12px 14px;border:3px dashed var(--line);border-radius:14px;text-align:center;list-style:none}
+details summary::-webkit-details-marker{display:none}details[open] summary{margin-bottom:12px}
 a.g{display:grid!important;grid-template-columns:112px 1fr;grid-template-rows:auto 1fr;column-gap:12px;align-items:start}
 a.g img{grid-row:1/3;width:112px;height:auto;aspect-ratio:480/252;border-radius:10px;border:2px solid var(--line);display:block;object-fit:cover}
-#pick a.g{grid-template-columns:1fr}#pick a.g img{grid-row:auto;width:100%;margin-bottom:8px}
 footer{margin-top:28px;font-size:13px;opacity:.8}
 footer a{color:var(--accent)}
 </style>
@@ -43,29 +50,50 @@ footer a{color:var(--accent)}
 <main>
 <h1>ひまつぶしゲーム広場</h1>
 <p class="s">スマホでもPCでも、すぐ遊べる無料ミニゲーム。</p>
-<div id="pick"><small>🎲 今日のおすすめ</small></div>
+<div id="streak"><span class="f">🔥</span><span><span id="sn">今日から連続記録をはじめよう</span><small id="ss">今日の3本を遊ぶと、毎日の記録がつきます</small></span><span class="c" id="sc"></span></div>
+<h2>📅 今日の3本 <small style="font-weight:400;opacity:.7">（毎日入れかわり・みんな同じ）</small></h2>
+<ul id="three"></ul>
+<h2>⭐ 人気</h2>
+<ul>
+<!-- POPULAR -->
+<li><a class="g" href="./hanabi/"><img src="./hanabi/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>連鎖花火</b><span>夜空を1回タップするだけ！ 火の玉が次々に開く連鎖花火。1日3発で何発咲かせる？</span></a></li>
+<li><a class="g" href="./snowflake/"><img src="./snowflake/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>雪の結晶カット</b><span>折った紙をハサミで切って広げると雪の結晶に！ 細かく切るほど繊細さアップ。できた結晶が雪になって降ってくる</span></a></li>
+<li><a class="g" href="./kaleido/"><img src="./kaleido/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>光の万華鏡</b><span>なぞった光が鏡うつしで万華鏡に！ 完成すると模様がくるくる回る。15秒で円をどれだけ光で満たせる？</span></a></li>
+<!-- /POPULAR -->
+</ul>
+<h2>🆕 新作</h2>
+<ul>
+<!-- NEW -->
+<li><a class="g new" href="./mochistar/"><img src="./mochistar/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>もちっこ 流れ星キャッチ</b><span>もちっこがもち焼き網で流れ星をキャッチ！ 集めた星で本物の星座が完成、アイテムで7つの姿に変身。30秒勝負</span></a></li>
+<!-- /NEW -->
+</ul>
+<details><summary>もっと見る</summary>
 <ul>
 <!-- GAMES -->
-<li><a class="g" href="./sushi/"><img src="./sushi/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>お寿司キャラ合体パズル</b><span>同じお寿司をタップして合体！大トロ大王を目指そう</span></a></li>
+<li><a class="g" href="./mochitower/"><img src="./mochitower/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>もちもちタワー</b><span>揺れるもちっこをタップで落として積み上げる！ むにゅっとくっつくから崩れにくい。30秒で何cm？</span></a></li>
+<li><a class="g" href="./xmastree/"><img src="./xmastree/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>ポンポン・クリスマスツリー</b><span>ボタンを押すだけで飾りがツリーへポン！ 点灯してスノードームに。振ると雪が舞う</span></a></li>
 <li><a class="g" href="./onestroke/"><img src="./onestroke/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>一筆書きパズル</b><span>すべての線を1回ずつなぞろう！ 終わりのないレベル制</span></a></li>
 <li><a class="g" href="./blackhole/"><img src="./blackhole/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>ブラックホール・スイーパー</b><span>カーソル（指）がブラックホール！ 45秒で画面を吸い尽くせ</span></a></li>
-<li><a class="g" href="./mirrorcut/"><img src="./mirrorcut/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>ミラー・カット</b><span>ピザも目玉焼きもぴったり半分こ！ 35種類の食べ物を60秒で一刀両断</span></a></li>
 <li><a class="g" href="./gravityseesaw/"><img src="./gravityseesaw/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>グラビティ・シーソー</b><span>消すと軽くなって傾く！ 光ったブロックを消すか残すか、バランス物理パズル</span></a></li>
-<li><a class="g" href="./hanabi/"><img src="./hanabi/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>連鎖花火</b><span>夜空を1回タップするだけ！ 火の玉が次々に開く連鎖花火。1日3発で何発咲かせる？</span></a></li>
-<li><a class="g" href="./mochitower/"><img src="./mochitower/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>もちもちタワー</b><span>揺れるもちっこをタップで落として積み上げる！ むにゅっとくっつくから崩れにくい。30秒で何cm？</span></a></li>
-<li><a class="g" href="./paint/"><img src="./paint/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>ペンキ爆弾アート</b><span>タップした場所にペンキ爆弾がベチャッ！ 15発で白いキャンバスを何%塗れる？</span></a></li>
-<li><a class="g" href="./kaleido/"><img src="./kaleido/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>光の万華鏡</b><span>なぞった光が鏡うつしで万華鏡に！ 完成すると模様がくるくる回る。15秒で円をどれだけ光で満たせる？</span></a></li>
-<li><a class="g" href="./snowflake/"><img src="./snowflake/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>雪の結晶カット</b><span>折った紙をハサミで切って広げると雪の結晶に！ 細かく切るほど繊細さアップ。できた結晶が雪になって降ってくる</span></a></li>
-<li><a class="g" href="./xmastree/"><img src="./xmastree/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>ポンポン・クリスマスツリー</b><span>ボタンを押すだけで飾りがツリーへポン！ 点灯してスノードームに。振ると雪が舞う</span></a></li>
-<li><a class="g" href="./mochichain/"><img src="./mochichain/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>もちっこ ぷにぷに連鎖</b><span>もちっこを1匹タップするだけで、触れた仲間がぷにぷに大連鎖！ サンタやトナカイも巻き込んで全部消せる？</span></a></li>
-<li><a class="g" href="./mochitsuki/"><img src="./mochitsuki/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>もちっこ もちつき</b><span>輪っかに合わせてタップでぺったん！ 上手につくほどもちっこが7段階に育つ。曜日でテーマが変わる15秒勝負</span></a></li>
-<li><a class="g" href="./mochistar/"><img src="./mochistar/thumb.jpg" alt="" width="480" height="252" loading="lazy"><b>もちっこ 流れ星キャッチ</b><span>もちっこがもち焼き網で流れ星をキャッチ！ 集めた星で本物の星座が完成、アイテムで7つの姿に変身。30秒勝負</span></a></li>
 <!-- /GAMES -->
 </ul>
+</details>
 <footer>ゲームが気に入ったら <a href="https://buymeacoffee.com/tukimori" target="_blank" rel="noopener noreferrer">コーヒーを贈って応援</a> してもらえると嬉しいです。<br><small style="opacity:.7">サービス改善のため、Cookieを使わない匿名のアクセス集計を行っています。</small></footer>
 </main>
 <script>
-(function(){try{var g=Kit.pick(1)[0],src=document.querySelector('a.g[href="./'+g.id+'/"]');if(!src)return;var b=document.getElementById('pick');var c=src.cloneNode(true);c.querySelector('b').textContent=g.icon+' '+g.name;b.appendChild(c);b.style.display='block';src.closest('li').style.display='none'}catch(e){}})();
+// 今日の3本（Kit.daily）を上に複製し、下の一覧からは外す。✅と連続日数は端末の記録（Kit.status）から
+(function(){try{
+  var st=Kit.status(),box=document.getElementById('three');
+  st.three.forEach(function(g){var src=document.querySelector('a.g[href="./'+g.id+'/"]');if(!src)return;
+    var li=document.createElement('li'),c=src.cloneNode(true);c.querySelector('b').textContent=g.icon+' '+g.name;if(g.done)c.classList.add('done');
+    li.appendChild(c);box.appendChild(li);src.closest('li').style.display='none'});
+  document.querySelectorAll('ul').forEach(function(u){if(u.id!=='three'&&![].some.call(u.children,function(li){return li.style.display!=='none'}))u.previousElementSibling&&u.previousElementSibling.tagName==='H2'&&(u.previousElementSibling.style.display='none')});
+  var done=st.three.filter(function(g){return g.done}).length;
+  document.getElementById('sc').textContent=st.three.map(function(g){return g.done?'✅':'⬜'}).join('');
+  if(st.streak>0){document.getElementById('sn').textContent=st.streak+'日連続であそんでいます';
+    document.getElementById('ss').textContent=st.today?(done>=3?'今日の3本ぜんぶクリア！また明日':'今日の記録はOK。3本ぜんぶ遊べるかな？'):'今日も遊ぶと '+(st.streak+1)+'日連続！'}
+  var more=document.querySelector('details ul');if(more)document.querySelector('details summary').textContent='もっと見る（'+[].filter.call(more.children,function(li){return li.style.display!=='none'}).length+'本）';
+}catch(e){}})();
 </script>
 </body>
 </html>

@@ -19,6 +19,7 @@
 <meta name="twitter:image" content="https://games.tukimori19.workers.dev/mochistar/og.png">
 <script>window.__trackManual=true;</script>
 <script src="/track.js" defer></script>
+<script src="/kit.js"></script>
 <style>
   :root { --ink:#5a4a52; --pink:#ff7aa2; }
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
@@ -83,9 +84,10 @@
     <p id="resComment"></p>
     <p class="dex" id="resDex"></p>
     <p>自分のベスト：<b id="resBest">0</b>点</p>
+    <div id="resKit"></div>
     <button class="primary" id="againBtn">もう1回</button>
     <button class="sub" id="shareBtn">Xでシェア</button><br>
-    <a class="link" href="/" style="display:inline-block">ほかのゲームも遊ぶ</a>
+    <a class="link" href="/" style="display:inline-block">ゲーム広場へ</a>
   </div>
 </div>
 
@@ -844,7 +846,7 @@
     try { window.track && track('play'); } catch (e) {}
   }
 
-  let isBest = false, lastScore = 0;
+  let isBest = false, lastScore = 0, kitText = '';
   function finish() {
     playing = false; lastScore = score;
     try { window.track && track('score', score); } catch (e) {}
@@ -863,6 +865,7 @@
       : score >= 15 ? 'いい感じ！アイテムで変身してみよう'
       : '星の落ちる先に焼き網を先回りさせよう';
     $('resDex').textContent = dexText();
+    try { kitText = window.Kit ? Kit.result({ game: 'mochistar', el: $('resKit'), ratio: score / 90, score: score, fmt: v => v + '点', text: '' }) : ''; } catch (e) { kitText = ''; }
     updateHud(); refreshStart();
     setTimeout(() => $('result').classList.remove('hidden'), 500);
   }
@@ -871,7 +874,7 @@
     let text = `もちっこ 流れ星キャッチで ${lastScore}点！`;
     if (doneSigns.length) text += `（${doneSigns.join('・')}を完成）`;
     if (isBest) text += '自己ベスト更新！';
-    text += '🌠 #ひまつぶしゲーム広場';
+    text += kitText ? '🌠' + kitText : '🌠 #ひまつぶしゲーム広場';
     const url = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) + '&url=' + encodeURIComponent(GAME_URL);
     window.open(url, '_blank', 'noopener');
   }
