@@ -9,6 +9,7 @@
 - ハブ `public/index.html`（2026-12-10 整理）：上から「🔥連続日数」「📅今日の3本」（`Kit.daily()`・遊んだら✅）「⭐人気」（`<!-- POPULAR -->`）「🆕新作」（`<!-- NEW -->`、カードに `class="g new"` で NEW 表示）「もっと見る」（`<!-- GAMES -->`、閉じた details）。新作を出したら前の新作は「もっと見る」か人気へ移す。今日の3本に入ったゲームは下の一覧から隠れる
 - `public/kit.js` の `GAMES` 配列にも追加（今日の3本・結果画面の「次はこれ」の候補）。`Kit.result()` を呼ぶと、その日の遊んだ記録（localStorage `hg_today`）と連続日数（`hg_streak`）が付き、結果画面に「🔥N日連続・今日の3本✅⬜⬜・次はこれ（今日の3本の未プレイ優先）」、シェア文にも同じ内容が入る。Kit を使わないゲームも結果画面で必ず `Kit.result` を呼ぶ（流れ星キャッチは `#resKit` に表示）
 - `public/sitemap.xml`（2026-12-12〜、検索向け）にも本番ゲームのURLを追加。公開終了したら消す
+- Google Search Console 登録済み（2026-12-12、HTMLタグ方式・sitemap.xml 送信済み）。`public/index.html` の `google-site-verification` の meta は消さない
 - `public/admin/index.html` の `NAMES` に `slug:'表示名'` を追加
 - コミットの author は `tukimori19`、push は `git -c push.negotiate=true push origin main`（Claude Code の環境では作業ブランチ→PR→自分でマージ。試作も本番もマージ任せてOKとユーザー確認済み）
 
