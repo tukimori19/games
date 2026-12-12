@@ -1,2 +1,4 @@
 User-agent: *
 Disallow: /admin/
+
+Sitemap: https://games.tukimori19.workers.dev/sitemap.xml
