@@ -8,6 +8,9 @@ const TYPES = new Set(['view', 'play', 'score', 'share']);
 const BOT_RE = /bot|crawl|spider|slurp|facebookexternalhit|headless|preview|monitor/i;
 let ready = false;
 
+// 連鎖花火のクリスマス版：この日（日本時間）まで /hanabi/ の中身を /hanabi/xmas/ に差し替え、翌日0時から自動で通常版に戻る
+const XMAS_LAST_DAY = '2026-12-25';
+
 const json = (o, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
 const jstDay = (ms) => new Date(ms + 9 * 3600e3).toISOString().slice(0, 10);
@@ -104,12 +107,24 @@ async function stats(req, env, url) {
   return json({ days, from, today, daily, games, refs, countries, devices, recent, first, todayGames });
 }
 
+async function hanabi(req, env, url) {
+  if (url.pathname === '/hanabi/xmas/') return Response.redirect(url.origin + '/hanabi/' + url.search, 302);
+  if (jstDay(Date.now()) <= XMAS_LAST_DAY) {
+    const u = new URL(url);
+    u.pathname = url.pathname === '/hanabi/thumb.jpg' ? '/hanabi/xmas/thumb.jpg' : '/hanabi/xmas/';
+    const r = await env.ASSETS.fetch(new Request(u, req));
+    if (r.ok || r.status === 304) return r; // うまく取れないときは通常版を出す
+  }
+  return env.ASSETS.fetch(req);
+}
+
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     if (url.pathname === '/api/e' && req.method === 'POST') return collect(req, env, ctx, url);
     if (url.pathname === '/api/stats' && req.method === 'GET') return stats(req, env, url);
     if (url.pathname === '/api/ping') return json({ ok: true, db: !!env.DB, key: !!env.ADMIN_KEY });
+    if (env.ASSETS && /^\/hanabi\/(index\.html|thumb\.jpg|xmas\/)?$/.test(url.pathname)) return hanabi(req, env, url);
     return env.ASSETS ? env.ASSETS.fetch(req) : new Response('Not found', { status: 404 });
   },
 };

@@ -50,6 +50,7 @@
 | blackhole | ブラックホール・スイーパー | 45秒で吸い尽くす |
 | gravityseesaw | グラビティ・シーソー | 物理パズル（難易度はユーザーが遊んでから調整予定） |
 | hanabi | 連鎖花火 | 1タップ連鎖、1日3発。音は効果音ラボ（launch.mp3＝打ち上げ、booms.mp3＝開く音8種を1.2秒おきに並べたスプライト） |
+| hanabi（クリスマス版） | 連鎖花火 クリスマスの夜空 | **2026-12-25（日本時間）まで `/hanabi/` に自動で差し替え、26日0時から通常版に自動で戻る**（`src/worker.js` の `XMAS_LAST_DAY`。ハブの説明文も `public/index.html` の日付判定で戻る）。中身は `public/hanabi/xmas/`（直接開くと /hanabi/ へ転送）。`tools/gen_hanabi_xmas.py` が通常版に `tools/src/hanabi_xmas.js` を差し込んで作る（手で直さない）。1発10/20/35連鎖で雪の結晶・ツリー・もちっこサンタ（絵ではなく光の線）のしめの花火。左下もちっこサンタ・右下もちっこトナカイ、結果画像の下にも2匹。結果画像にサンタ花火は入れない（ユーザー希望）。計測は hanabi のまま |
 | mochitower | もちもちタワー | もちっこ積み、30秒。16種の表情 |
 | kaleido | 光の万華鏡 | 15秒なぞる＋完成ボタン。完成後はリングごとに逆回転する万華鏡アニメ、6秒ループの mp4 保存 |
 | xmastree | ポンポン・クリスマスツリー | ボタンで飾りがツリーへ飛んでポン、💡でライトが巻きつく→点灯→スノードーム（振る・こすると雪）。完成時に鈴（/sounds/xmas_bell.mp3、ユーザー提供、音量0.3）。映え度＝数・種類・色・散らばり・ライト。`tools/src/xmas_core.html` を `tools/gen_xmas.py` で3つに書き出す（試作 proto/xmaslight・proto/xmasdome も残置） |
@@ -58,7 +59,7 @@
 
 公開終了（2026-12-10、遊ばれていなかったので削除）：sushi・mirrorcut・paint・mochichain・mochitsuki。`public/<slug>/index.html` はトップへの転送ページだけ残す（SNSの古いリンク対策、`proto/mochichain`・`proto/mochitsuki` も同じ）。ソースは git 履歴と `tools/src`・`tools/test` に残っている。admin の NAMES は過去データ表示のため残す。
 
-試作のまま残しているもの：`proto/hanabixmas`（連鎖花火のクリスマス版、2026-12-16、12/25まで公開する想定。1発10/20/35連鎖で雪の結晶・ツリー・もちっこサンタ（絵ではなく光の線）のしめの花火。左下にもちっこサンタ・右下にもちっこトナカイ、結果画像の下にも2匹を出す。結果画像にサンタ花火は入れない（雪の結晶・ツリーは入れる。どちらもユーザー希望）。`tools/gen_hanabi_xmas.py` が本番の hanabi に `tools/src/hanabi_xmas.js` を差し込んで作る）、`proto/oneshot`（ネオン・ワンショット）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
+試作のまま残しているもの：`proto/oneshot`（ネオン・ワンショット）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
 
 ## ゲーム作りのノウハウ
 - **ウケた路線**：暗い背景に光るもの（連鎖花火・万華鏡）、遊んだあとに絵が残るもの（ペンキ）、オリジナルキャラ「もちっこ」（`mochi_draw.js` の `PERSONAS` にスタンプ16種の顔と小物）

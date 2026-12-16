@@ -87,6 +87,8 @@ footer a{color:var(--accent)}
 <script>
 // 今日の3本（Kit.daily）を上に複製し、下の一覧からは外す。✅と連続日数は端末の記録（Kit.status）から
 (function(){try{
+  // 連鎖花火は 12/25（日本時間）までクリスマス版。翌日から自動で通常の説明に戻る（中身の差し替えは src/worker.js）
+  if(Kit.today()<='2026-12-25'){var hx=document.querySelector('a.g[href="./hanabi/"]');if(hx){hx.classList.add('new');hx.querySelector('span').textContent='🎄25日まではクリスマスの夜空！ 1回タップで花火が連鎖。たくさんつなぐとツリーやもちっこサンタの花火が上がる'}}
   var st=Kit.status(),box=document.getElementById('three');
   st.three.forEach(function(g){var src=document.querySelector('a.g[href="./'+g.id+'/"]');if(!src)return;
     var li=document.createElement('li'),c=src.cloneNode(true);c.querySelector('b').textContent=g.icon+' '+g.name;if(g.done)c.classList.add('done');
