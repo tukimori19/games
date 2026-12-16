@@ -97,7 +97,7 @@
 - アカウントは **@mochimochi5743**（表示名「もちっこ」。旧ユーザー名 scat2279、2026-12-10 時点で改名済み）。投稿の execute_action の account は **17841462971216124**（get_data の account_id 28555244154148465 は使えない）
 - 成績表（Data）: https://claude.ai/artifact/36dWCHNgPwfG5LAzy2wtr1 ／ リール企画テンプレ（Doc）: https://claude.ai/artifact/BsxtzdkQUrS8rYX5y3ULc3 。12/2〜7の5本は3秒以内の離脱が70〜100%・保存0 → 「結果を先に見せる冒頭」をテスト中
 - 連鎖花火・結果ファースト版 reel_hanabi_v2.mp4（約10秒、冒頭に「タップ1回で42発！」、最後にコメントを促す帯）を 2026-12-10 投稿（media id 17952444900358443、https://www.instagram.com/mochimochi5743/reel/DgxDsEoBBjY/ ）。元版（離脱81.6%・平均視聴3秒）と比べる
-- 連鎖花火クリスマス版 reel_hanabi_xmas_voice.mp4（約16秒、結果ファースト＋ずんだもん。声なし版は reel_hanabi_xmas.mp4）。作り方は `tools/reel/rec_hanabixmas.py` → `compose_hanabixmas.py`。Xは Typefully 下書き 12722248（公開はユーザー）
+- 連鎖花火クリスマス版 reel_hanabi_xmas_voice.mp4（約16秒、結果ファースト＋ずんだもん。2026-12-16 Instagram投稿済み、media id 17982646308153028。声なし版は reel_hanabi_xmas.mp4）。作り方は `tools/reel/rec_hanabixmas.py` → `compose_hanabixmas.py`。Xは Typefully 下書き 12722248（公開はユーザー）
 - ずんだもん音声の取り込みには、ミニPCのClaudeアプリの前で `voice` フォルダの許可を押してもらう必要がある（スマホからは不可のことがある）
 - 動画は公開URLで渡す → `public/media/` に置く（このリポジトリに push すればURLになる）
 - **ユーザーが「インスタに投稿して」と言ったら（動画・画像付き）、動画/画像の作成 → `public/media/` に置いて push → 投稿文作成 → 連携アカウントを見せてOKをもらう → 投稿、まで自動で進める**。URLを置く作業をユーザーに頼まない
