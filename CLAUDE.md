@@ -58,7 +58,7 @@
 
 公開終了（2026-12-10、遊ばれていなかったので削除）：sushi・mirrorcut・paint・mochichain・mochitsuki。`public/<slug>/index.html` はトップへの転送ページだけ残す（SNSの古いリンク対策、`proto/mochichain`・`proto/mochitsuki` も同じ）。ソースは git 履歴と `tools/src`・`tools/test` に残っている。admin の NAMES は過去データ表示のため残す。
 
-試作のまま残しているもの：`proto/hanabixmas`（連鎖花火のクリスマス版、2026-12-16、12/25まで公開する想定。1発10/20/35連鎖で雪の結晶・ツリー・もちっこサンタ（絵ではなく光の線）のしめの花火。左下にもちっこサンタ・右下にもちっこトナカイ、結果画面・結果画像にはキャラを出さない（ユーザー希望）。`tools/gen_hanabi_xmas.py` が本番の hanabi に `tools/src/hanabi_xmas.js` を差し込んで作る）、`proto/oneshot`（ネオン・ワンショット）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
+試作のまま残しているもの：`proto/hanabixmas`（連鎖花火のクリスマス版、2026-12-16、12/25まで公開する想定。1発10/20/35連鎖で雪の結晶・ツリー・もちっこサンタ（絵ではなく光の線）のしめの花火。左下にもちっこサンタ・右下にもちっこトナカイ、結果画像の下にも2匹を出す。結果画像にサンタ花火は入れない（雪の結晶・ツリーは入れる。どちらもユーザー希望）。`tools/gen_hanabi_xmas.py` が本番の hanabi に `tools/src/hanabi_xmas.js` を差し込んで作る）、`proto/oneshot`（ネオン・ワンショット）、`proto/domino`（ワンライン・ドミノ）、`proto/yakimochi`、`proto/washer`（高圧洗浄）、`proto/neon`（ネオン・スラッシュ）、`proto/seiza`（星座つなぎ）。どれも仕上げればすぐ本番にできる。
 
 ## ゲーム作りのノウハウ
 - **ウケた路線**：暗い背景に光るもの（連鎖花火・万華鏡）、遊んだあとに絵が残るもの（ペンキ）、オリジナルキャラ「もちっこ」（`mochi_draw.js` の `PERSONAS` にスタンプ16種の顔と小物）

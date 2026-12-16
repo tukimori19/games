@@ -83,5 +83,5 @@ function drawTown(c,x0,x1,y1){
     for(let yy=FH-h+12;yy<FH-18;yy+=14)for(let xx=x+6;xx<x+w2-10;xx+=11)if(((xx*7+yy*13|0)%5)<2){c.fillStyle='#ffd27a';c.fillRect(xx,yy,5,6)}x+=w}
   const g=c.createLinearGradient(0,FH-20,0,FH+120);g.addColorStop(0,'#f4f9ff');g.addColorStop(1,'#9fb6e0');c.fillStyle=g;c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,FH-12);c.quadraticCurveTo(90,FH-34,230,FH-16);c.quadraticCurveTo(400,FH+2,x1,FH-20);c.lineTo(x1,y1);c.closePath();c.fill();
 }
-function drawSanta(c,tm){if(state==='over')return;const j=santaJump>0?Math.abs(Math.sin(santaJump*8))*16:0;santaMochi(c,78,FH-14-j,92,santaFace,santaJump>0?'up':true,tm);const j2=santaJump>0?Math.abs(Math.sin(santaJump*8+1))*16:0;deerMochi(c,520,FH-12-j2,92,santaFace,santaJump>0?'up':true,tm)}
+function drawSanta(c,tm){const j=santaJump>0?Math.abs(Math.sin(santaJump*8))*16:0;santaMochi(c,78,FH-14-j,92,santaFace,santaJump>0?'up':true,tm);const j2=santaJump>0?Math.abs(Math.sin(santaJump*8+1))*16:0;deerMochi(c,520,FH-12-j2,92,santaFace,santaJump>0?'up':true,tm)}
 function goals(){const t=Math.max(bestTier,tierOf(shotScore));$('goals').replaceChildren(...TIERS.map((x,i)=>{const e=document.createElement('span');e.className=i<t?'on':'';e.textContent=x.ic+x.n;return e}))}

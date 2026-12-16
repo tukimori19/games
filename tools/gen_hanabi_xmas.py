@@ -70,9 +70,9 @@ rep("state='over';$('hud').classList.add('hide');","state='over';$('hud').classL
 rep("const txt='連鎖花火で '+total+' 発の花火を咲かせた！（'+shotScores.join(' / ')+'）#連鎖花火'","const txt='🎄クリスマスの夜空に '+total+' 発の花火を咲かせた！（'+shotScores.join(' / ')+'）'+(bestTier?'\\n'+TIERS[bestTier-1].ic+TIERS[bestTier-1].name+'も咲いた！':'')+' #連鎖花火'")
 rep("game:'hanabi'","game:'hanabixmas'")
 rep("g.addColorStop(0,'#03040f');g.addColorStop(.75,'#0c1238');g.addColorStop(1,'#1b1440');","g.addColorStop(0,'#040720');g.addColorStop(.6,'#122058');g.addColorStop(1,'#3a3f86');")
-rep("for(let i=0;i<2;i++)x.drawImage(art,dx,dy,dw,dh);x.globalCompositeOperation='source-over';","x.globalAlpha=bestTier?.4:1;for(let i=0;i<2;i++)x.drawImage(art,dx,dy,dw,dh);x.globalAlpha=1;x.globalCompositeOperation='source-over';")
+rep("for(let i=0;i<2;i++)x.drawImage(art,dx,dy,dw,dh);x.globalCompositeOperation='source-over';","x.globalAlpha=bestTier&&bestTier<3?.4:Math.min(1,45/Math.max(1,total));for(let i=0;i<2;i++)x.drawImage(art,dx,dy,dw,dh);x.globalAlpha=1;x.globalCompositeOperation='source-over';")
 a=s.index("  x.fillStyle='#04050c';const r=rng('city');");b=s.index("  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px")
-s=s[:a]+"""  x.save();x.translate(dx,dy);x.scale(s,s);drawTown(x,-dx/s-5,FW+dx/s+5,H);if(bestTier)drawShape(x,TIERS[bestTier-1].id,FX,520,.95,1,1);
+s=s[:a]+"""  x.save();x.translate(dx,dy);x.scale(s,s);drawTown(x,-dx/s-5,FW+dx/s+5,H);if(bestTier&&bestTier<3)drawShape(x,TIERS[bestTier-1].id,FX,520,.95,1,1);santaMochi(x,78,FH+18,118,bestTier?'happy':'smile','up',0);deerMochi(x,522,FH+18,112,bestTier?'happy':'smile','up',0);
   x.fillStyle='#fff';for(const f of FL){x.globalAlpha=.4+f.r*.14;x.beginPath();x.arc(f.x*FW*1.3-90,f.y*FH,f.r*1.2,0,7);x.fill()}x.restore();x.globalAlpha=1;
 """+s[b:]
 rep("x.fillText('連鎖花火',W/2,95)","x.fillText('🎄 連鎖花火',W/2,95)")
