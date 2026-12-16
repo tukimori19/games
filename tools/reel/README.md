@@ -29,7 +29,7 @@
 - 効果音は `sfx` を書いたときだけ（花火用：打ち上げ＋開く音のスプライト）
 
 ## 4. 投稿
-- できた mp4 を `public/media/` に置いて push → Instagram（Windsor.ai）／X（Typefully の下書き）へ。CLAUDE.md の「宣伝」を参照
+- できた mp4 を `public/media/` に置いて push → Instagram（Windsor.ai）／X（ミニPCの Chrome から直接投稿）へ。CLAUDE.md の「宣伝」を参照
 - 投稿文に「VOICEVOX:ずんだもん」のクレジット必須
 
 ## メモ（もちっこ もちつき・2026-12-06）
