@@ -15,7 +15,8 @@ rep('<title>連鎖花火 | ひまつぶしゲーム広場</title>','<title>連�
 rep('連鎖花火｜1タップで夜空を満開に','🎄連鎖花火 クリスマスの夜空｜1タップで聖夜を満開に',2)
 rep('夜空を1回タップするだけ！ 火の玉が次々に開く連鎖花火。今日の夜空は全員おなじ配置、何発咲かせられる？','25日まで限定！ 雪の夜空を1回タップするだけ。たくさんつなぐと、ツリーやもちっこサンタの花火が上がるよ。',3)
 rep('https://games.tukimori19.workers.dev/hanabi/og.png','https://games.tukimori19.workers.dev/hanabi/xmas/og.png',2)
-rep('</style>','''#goals{position:fixed;top:64px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2;pointer-events:none}
+rep('</style>','''#hint{color:#24346e;font-weight:800;font-size:16px;opacity:1}
+#goals{position:fixed;top:64px;left:0;right:0;display:flex;justify-content:center;gap:6px;z-index:2;pointer-events:none}
 #goals span{font-size:13px;font-weight:800;padding:2px 9px;border-radius:99px;background:rgba(255,255,255,.1);opacity:.5}#goals span.on{opacity:1;background:#ffe45c;color:#3d2314}
 #tcv{width:min(64vw,250px);aspect-ratio:1/1.08}
 .tiers{display:flex;gap:8px;justify-content:center;font-size:13px;font-weight:800}.tiers span{background:rgba(255,255,255,.12);border-radius:10px;padding:6px 9px;line-height:1.5}
