@@ -10,6 +10,15 @@ function santaHat(c,w,h){
   c.beginPath();c.roundRect(-w*.39,-h*.07,w*.78,h*.16,h*.08);c.fill();c.stroke();c.restore();
 }
 function santaMochi(c,x,y,w,face,arms,t){mochi(c,x,y,w,w*.92,face,{arms,t});c.save();c.translate(x,y);santaHat(c,w,w*.92);c.restore()}
+// もちっこトナカイ（角・耳・赤い鼻）
+function deerMochi(c,x,y,w,face,arms,t){
+  const h=w*.92,lw=Math.max(1.5,w*.04),F='#e2b386';c.save();c.translate(x,y);c.lineCap=c.lineJoin='round';
+  for(const s of [-1,1]){c.save();c.scale(s,1);const ant=()=>{c.beginPath();c.moveTo(w*.17,-h*.9);c.quadraticCurveTo(w*.2,-h*1.18,w*.36,-h*1.36);c.moveTo(w*.2,-h*1.1);c.quadraticCurveTo(w*.34,-h*1.1,w*.45,-h*1.18);c.moveTo(w*.25,-h*1.22);c.lineTo(w*.17,-h*1.38);c.stroke()};
+    c.strokeStyle=MOL;c.lineWidth=w*.11;ant();c.strokeStyle='#b5793f';c.lineWidth=w*.05;ant();
+    c.translate(w*.4,-h*.8);c.rotate(-.45);c.beginPath();c.ellipse(0,0,w*.15,w*.075,0,0,7);c.fillStyle=F;c.fill();c.strokeStyle=MOL;c.lineWidth=lw;c.stroke();c.restore()}
+  c.restore();mochi(c,x,y,w,h,face,{arms,t,fill:F});
+  c.save();c.translate(x,y-h*.44);c.fillStyle='#ff2f45';c.strokeStyle=MOL;c.lineWidth=lw*.8;c.beginPath();c.arc(0,0,w*.065,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.9)';c.beginPath();c.arc(-w*.02,-w*.022,w*.017,0,7);c.fill();c.restore();
+}
 // 光の粒（色ごとに1回だけ描いて使い回す）
 const GL={};function glow(col){if(GL[col])return GL[col];const k=document.createElement('canvas');k.width=k.height=32;const x=k.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.22,col);g.addColorStop(.5,col+'55');g.addColorStop(1,col+'00');x.fillStyle=g;x.fillRect(0,0,32,32);return GL[col]=k}
 // しめの花火の形（中心 0,0・半径だいたい200）
@@ -27,10 +36,19 @@ const SHAPES=(()=>{
   [[-72,56],[18,86],[112,122]].forEach(([y,hw],j)=>{for(let i=0;i<=8+j*2;i++){const q=i/(8+j*2)*2-1;S.tree.push({x:q*hw,y:y+18*(1-q*q)+q*8,c:['#ff4d5e','#ffd84d','#5cc8ff','#ff8ae0'][i%4],s:23,tw:1})}});
   line(S.tree,-18,158,-18,196,'#d08a4a',12,10);line(S.tree,18,158,18,196,'#d08a4a',12,10);line(S.tree,-18,196,18,196,'#d08a4a',12,9);
   for(let i=0;i<10;i++){const p=j=>{const R=j%2?14:34,a=j*Math.PI/5-Math.PI/2;return[Math.cos(a)*R,-186+Math.sin(a)*R]};line(S.tree,...p(i),...p(i+1),'#ffe45c',15,7)}
-  // もちっこサンタ：絵を描いて点に分解する
-  const k=document.createElement('canvas');k.width=k.height=440;const x=k.getContext('2d',{willReadFrequently:true});santaMochi(x,205,400,270,'happy',false,0);
-  const d=x.getImageData(0,0,440,440).data,hex=v=>v.toString(16).padStart(2,'0');
-  for(let py=6;py<440;py+=11)for(let px=6;px<440;px+=11){const i=(py*440+px)*4;if(d[i+3]<200)continue;const R=d[i]>>5<<5,G=d[i+1]>>5<<5,B=d[i+2]>>5<<5;if(R+G+B<330&&R<180)continue;S.santa.push({x:px-220,y:py-220,c:'#'+hex(R)+hex(G)+hex(B),s:13})}
+  // もちっこサンタ：ツリーと同じく光の線で描く（ぼうし・顔・からだ）
+  const A=S.santa,bz=(p,c,s,d)=>{const q=[];for(let i=0;i<=60;i++){const t=i/60,u=1-t;q.push(p.length===4?[0,1].map(j=>u*u*u*p[0][j]+3*u*u*t*p[1][j]+3*u*t*t*p[2][j]+t*t*t*p[3][j]):[0,1].map(j=>u*u*p[0][j]+2*u*t*p[1][j]+t*t*p[2][j]))}
+    let acc=d;for(let i=1;i<q.length;i++){const L=Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]);acc+=L;if(acc>=d){acc-=d;A.push({x:q[i][0],y:q[i][1],c,s})}}};
+  const ring=(x,y,rx,ry,c,s,n,a0=0,a1=Math.PI*2)=>{for(let i=0;i<n;i++){const t=a0+(a1-a0)*i/(a1-a0>6?n:n-1);A.push({x:x+Math.cos(t)*rx,y:y+Math.sin(t)*ry,c,s})}};
+  const W='#fff3d6',RD='#ff3048',BR='#ffffff';
+  for(const m of [-1,1]){bz([[m*132,-42],[m*152,20],[m*154,90],[m*150,160]],W,14,10);bz([[m*150,160],[m*150,182],[m*126,182]],W,14,10);
+    ring(m*52,52,20,20,'#ffd84d',13,8,Math.PI*1.08,Math.PI*1.92);ring(m*88,78,13,7,'#ff7fae',15,7);ring(m*88,78,4,2,'#ff7fae',15,2)}
+  line(A,-126,182,126,182,W,14,10);
+  bz([[-20,76],[0,104],[20,76]],'#ffd84d',13,8);line(A,-20,76,20,76,'#ffd84d',11,9);
+  line(A,-128,-72,128,-82,BR,16,10);line(A,-128,-46,128,-56,BR,16,10);ring(-130,-59,9,13,BR,14,5,Math.PI/2,Math.PI*1.5);ring(130,-69,9,13,BR,14,5,-Math.PI/2,Math.PI/2);
+  const H=[[[-112,-84],[-74,-196],[28,-200]],[[28,-200],[112,-200],[146,-122]],[[146,-122],[112,-150],[78,-142]],[[78,-142],[104,-118],[108,-94]]];H.forEach(q=>bz(q,RD,15,9));
+  ring(158,-104,19,19,BR,16,13);ring(158,-104,8,8,BR,14,5);
+  for(let i=0;i<75;i++){const q=r(),y=-180+q*86,hw=Math.sqrt(q)*88;A.push({x:-2+(r()*2-1)*hw,y,c:r()<.75?'#ff3048':'#ff8a6a',s:9})}
   for(const s of Object.values(S))for(const p of s){p.d=r()*.12;p.ph=r()*7}
   return S})();
 function drawShape(c,id,x,y,k,t,a){
@@ -48,17 +66,13 @@ function stepFinale(dt){
   if(!f.open){f.open=true;boom(0,true);bell();burst(FX,FY,'#ffffff',14,true);$('msg').style.top='64%';flash(TIERS[f.tier-1].ic+' '+TIERS[f.tier-1].name+'！',1900);santaJump=1.6;santaFace='happy'}
   if(f.t>FIN_END){fin=null;$('msg').style.top='';f.cb&&f.cb()}
 }
-// もちっこサンタは、光の粒が集まったあと本物の絵にふわっと変わる
-function drawBigSanta(c,x,y,k,a){c.save();c.globalAlpha=a;c.shadowColor='#ffe9b0';c.shadowBlur=30;if(!BIG){BIG=document.createElement('canvas');BIG.width=BIG.height=880;const z=BIG.getContext('2d');z.scale(2,2);santaMochi(z,205,400,270,'happy',false,0)}c.drawImage(BIG,x-220*k,y-220*k,440*k,440*k);c.restore()}
-let BIG=null;
 function drawFinale(c){
   if(!fin||!fin.open)return;const t=fin.t-FIN_UP,hold=FIN_HOLD-FIN_UP,out=Math.max(0,(fin.t-FIN_HOLD)/(FIN_END-FIN_HOLD)),k=1.12;
   c.save();c.globalCompositeOperation='lighter';
   const g=c.createRadialGradient(FX,FY,0,FX,FY,320);g.addColorStop(0,'rgba(255,240,200,'+(.22*(1-out)*Math.max(.4,1-t))+')');g.addColorStop(1,'rgba(255,240,200,0)');c.fillStyle=g;c.fillRect(0,0,FW,FH);
-  const real=fin.id==='santa'?Math.max(0,Math.min(1,(t-.55)/.35))*Math.max(0,1-out*2.5):0;
   for(const p of SHAPES[fin.id]){const q=Math.max(0,Math.min(1,(t-p.d)/.6)),e=1-Math.pow(1-q,3),tw=p.tw?.6+.4*Math.sin(t*9+p.ph):.8+.2*Math.sin(t*14+p.ph),s=p.s*k*1.25*(1-out*.4);
-    const x=FX+p.x*k*e*(1+out*.12),y=FY+p.y*k*e+out*out*110+out*Math.sin(p.ph*9)*18;c.globalAlpha=(1-out)*tw*(1-real*.85);c.drawImage(glow(p.c),x-s/2,y-s/2,s,s)}
-  c.restore();if(real>0)drawBigSanta(c,FX,FY,k,real);
+    const x=FX+p.x*k*e*(1+out*.12),y=FY+p.y*k*e+out*out*110+out*Math.sin(p.ph*9)*18;c.globalAlpha=(1-out)*tw;c.drawImage(glow(p.c),x-s/2,y-s/2,s,s)}
+  c.restore();
 }
 // 雪
 const FL=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),r:1+Math.random()*2.6,v:.035+Math.random()*.06,p:Math.random()*7}));
@@ -69,5 +83,5 @@ function drawTown(c,x0,x1,y1){
     for(let yy=FH-h+12;yy<FH-18;yy+=14)for(let xx=x+6;xx<x+w2-10;xx+=11)if(((xx*7+yy*13|0)%5)<2){c.fillStyle='#ffd27a';c.fillRect(xx,yy,5,6)}x+=w}
   const g=c.createLinearGradient(0,FH-20,0,FH+120);g.addColorStop(0,'#f4f9ff');g.addColorStop(1,'#9fb6e0');c.fillStyle=g;c.beginPath();c.moveTo(x0,y1);c.lineTo(x0,FH-12);c.quadraticCurveTo(90,FH-34,230,FH-16);c.quadraticCurveTo(400,FH+2,x1,FH-20);c.lineTo(x1,y1);c.closePath();c.fill();
 }
-function drawSanta(c,tm){const j=santaJump>0?Math.abs(Math.sin(santaJump*8))*16:0;santaMochi(c,78,FH-14-j,92,santaFace,santaJump>0?'up':true,tm)}
+function drawSanta(c,tm){if(state==='over')return;const j=santaJump>0?Math.abs(Math.sin(santaJump*8))*16:0;santaMochi(c,78,FH-14-j,92,santaFace,santaJump>0?'up':true,tm);const j2=santaJump>0?Math.abs(Math.sin(santaJump*8+1))*16:0;deerMochi(c,520,FH-12-j2,92,santaFace,santaJump>0?'up':true,tm)}
 function goals(){const t=Math.max(bestTier,tierOf(shotScore));$('goals').replaceChildren(...TIERS.map((x,i)=>{const e=document.createElement('span');e.className=i<t?'on':'';e.textContent=x.ic+x.n;return e}))}

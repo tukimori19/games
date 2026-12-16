@@ -72,13 +72,13 @@ rep("game:'hanabi'","game:'hanabixmas'")
 rep("g.addColorStop(0,'#03040f');g.addColorStop(.75,'#0c1238');g.addColorStop(1,'#1b1440');","g.addColorStop(0,'#040720');g.addColorStop(.6,'#122058');g.addColorStop(1,'#3a3f86');")
 rep("for(let i=0;i<2;i++)x.drawImage(art,dx,dy,dw,dh);x.globalCompositeOperation='source-over';","x.globalAlpha=bestTier?.4:1;for(let i=0;i<2;i++)x.drawImage(art,dx,dy,dw,dh);x.globalAlpha=1;x.globalCompositeOperation='source-over';")
 a=s.index("  x.fillStyle='#04050c';const r=rng('city');");b=s.index("  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px")
-s=s[:a]+"""  x.save();x.translate(dx,dy);x.scale(s,s);drawTown(x,-dx/s-5,FW+dx/s+5,H);if(bestTier===3)drawBigSanta(x,FX,520,.9,1);else if(bestTier)drawShape(x,TIERS[bestTier-1].id,FX,520,.95,1,1);santaMochi(x,78,FH+18,118,bestTier?'happy':'smile','up',0);
+s=s[:a]+"""  x.save();x.translate(dx,dy);x.scale(s,s);drawTown(x,-dx/s-5,FW+dx/s+5,H);if(bestTier)drawShape(x,TIERS[bestTier-1].id,FX,520,.95,1,1);
   x.fillStyle='#fff';for(const f of FL){x.globalAlpha=.4+f.r*.14;x.beginPath();x.arc(f.x*FW*1.3-90,f.y*FH,f.r*1.2,0,7);x.fill()}x.restore();x.globalAlpha=1;
 """+s[b:]
 rep("x.fillText('連鎖花火',W/2,95)","x.fillText('🎄 連鎖花火',W/2,95)")
 rep("  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px","  {const g2=x.createLinearGradient(0,0,0,220);g2.addColorStop(0,'rgba(4,7,32,.92)');g2.addColorStop(.6,'rgba(4,7,32,.7)');g2.addColorStop(1,'rgba(4,7,32,0)');x.fillStyle=g2;x.fillRect(0,0,W,220)}\n  x.textAlign='center';x.fillStyle='#fff';x.font='900 64px")
 rep("' の夜空':'練習'","' クリスマスの夜空':'クリスマスの夜空'")
-rep("x.fillStyle='#ffe45c';x.shadowColor='#ff5cf0';x.shadowBlur=30;x.fillText(total+' 発',W/2,H-90)","x.fillStyle='#e8283c';x.shadowColor='#fff';x.shadowBlur=24;x.fillText(total+' 発',W/2+90,H-72)")
+rep("x.fillStyle='#ffe45c';x.shadowColor='#ff5cf0';x.shadowBlur=30;x.fillText(total+' 発',W/2,H-90)","x.fillStyle='#e8283c';x.shadowColor='#fff';x.shadowBlur=24;x.fillText(total+' 発',W/2,H-72)")
 rep("x.fillStyle='rgba(255,255,255,.7)';x.fillText('games.","x.fillStyle='#24346e';x.fillText('games.")
 rep("window.__hb={","window.__hb={get fin(){return fin},get tier(){return bestTier},")
 o=os.path.join(R,'public/proto/hanabixmas');os.makedirs(o,exist_ok=True)
